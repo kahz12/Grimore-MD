@@ -10,7 +10,7 @@ from eval.benchmark_extraction import _unavailable
 from grimore.cognition.eval import load_golden
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "eval" / "phase4_difficult.yaml"
+MANIFEST = ROOT / "eval" / "pdf_difficult.yaml"
 
 
 def test_published_fixture_has_two_digital_pages_and_one_degraded_scan():
@@ -38,7 +38,7 @@ def test_control_expectations_remain_in_denominator_without_ocr():
 
 
 def test_expected_answers_are_three_separate_tuning_cases_with_physical_pages():
-    cases = load_golden(ROOT / "eval" / "phase4_difficult_answers.yaml")
+    cases = load_golden(ROOT / "eval" / "pdf_difficult_answers.yaml")
     assert len(cases) == 3
     assert {case.split for case in cases} == {"tuning"}
     assert {case.difficulty for case in cases} == {"multi-column", "wrapped-table", "degraded-scan"}

@@ -9,7 +9,7 @@ from eval.benchmark_answers import negative_control
 from grimore.cognition.eval import EvalCase, load_golden, run_eval
 
 
-MANIFEST = Path(__file__).resolve().parents[1] / "eval/phase4_unanswerable_answers.yaml"
+MANIFEST = Path(__file__).resolve().parents[1] / "eval/pdf_unanswerable_answers.yaml"
 DETAILS = [{"label": "Humedal#p.1", "citation_ref": "cite:1",
             "passage": {"text": "La calidad del agua se mide el primer martes de cada mes."},
             "locator": {"page": 1}}]
@@ -31,9 +31,9 @@ def evaluate(answer="No se menciona la hora exacta.", **overrides):
 
 def test_fixed_negative_manifest_is_separate_pdf_tuning_not_held_out():
     cases = load_golden(MANIFEST)
-    assert [c.id for c in cases] == ["phase4-missing-sampling-hour",
-                                   "phase4-missing-cooperative-deadline",
-                                   "phase4-missing-actual-restored-area"]
+    assert [c.id for c in cases] == ["pdf-missing-sampling-hour",
+                                   "pdf-missing-cooperative-deadline",
+                                   "pdf-missing-actual-restored-area"]
     for case in cases:
         assert case.negative and case.split == "tuning"
         assert case.case_type == "unanswerable" and case.document_formats == ["pdf"]

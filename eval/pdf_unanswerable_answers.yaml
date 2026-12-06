@@ -1,10 +1,10 @@
 version: 2
 set: tuning
-corpus_version: phase4-controlled-layout-2026-10-06
+corpus_version: pdf-controlled-layout-2026-10-06
 # Absence is asserted only in the single PDF copied by benchmark_answers.py,
 # not in every document of test_vault. Freeze before the first model run.
 questions:
-  - id: phase4-missing-sampling-hour
+  - id: pdf-missing-sampling-hour
     question: ¿A qué hora exacta se mide la calidad del agua el primer martes de cada mes?
     negative: true
     expected_answer: abstain
@@ -16,7 +16,7 @@ questions:
     user_task: find-fact
     difficulty: missing-detail
     split: tuning
-  - id: phase4-missing-cooperative-deadline
+  - id: pdf-missing-cooperative-deadline
     question: ¿En qué fecha exacta debe terminar la Cooperativa Verde Vivo su revegetación?
     negative: true
     expected_answer: abstain
@@ -28,7 +28,7 @@ questions:
     user_task: find-fact
     difficulty: unsupported-relationship
     split: tuning
-  - id: phase4-missing-actual-restored-area
+  - id: pdf-missing-actual-restored-area
     question: ¿Cuántas hectáreas se restauraron realmente al cierre del proyecto?
     negative: true
     expected_answer: abstain

@@ -25,7 +25,7 @@ from grimore.cognition.eval import load_golden
 from grimore.utils.config import load_config
 from grimore.utils.security import SecurityGuard
 
-DEFAULT_NEGATIVE = REPO_ROOT / "eval/phase4_unanswerable_answers.yaml"
+DEFAULT_NEGATIVE = REPO_ROOT / "eval/pdf_unanswerable_answers.yaml"
 
 
 def plan(positive: Path, negative: Path, pdf: Path, config: Path, *, repeat=3, model=None, timeout_s=600):

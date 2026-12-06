@@ -181,8 +181,8 @@ class MarkdownParser:
     and ``daemon.process_file``) do this via ``SecurityGuard.resolve_within_vault``.
     For defence-in-depth, callers can also pass ``vault_root`` to
     :py:meth:`parse_file` and the parser will re-validate internally —
-    use this whenever the parser is invoked from a new code path so a
-    forgotten outer check cannot turn into a path-traversal bug.
+    use this whenever the parser is invoked from a new code path, so that
+    forgetting the outer check cannot let a path outside the vault be read.
     """
 
     # Adapter used when the registry has none for a file's extension (see

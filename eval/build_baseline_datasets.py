@@ -1,4 +1,4 @@
-"""Build the tuning and held-out evaluation fixtures (eval/phase0_*.yaml).
+"""Build the tuning and held-out evaluation fixtures (eval/baseline_*.yaml).
 
 The compact tuples below are the reviewable source of truth. Generated YAML is
 checked in so running ``grimore eval`` never depends on this script.
@@ -12,7 +12,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parent
-CORPUS_VERSION = "phase0-test-vault-2026-09-22"
+CORPUS_VERSION = "baseline-test-vault-2026-09-22"
 
 
 def evidence(source: str, passage: str, locator: str) -> list[dict[str, str]]:
@@ -123,17 +123,17 @@ add_doc_pairs(language="en", source=AI, fmt="md", rows=[
              "It said combinatorial explosion kept AI techniques from solving real-world problems.",
              ["combinatorial explosion"], AI,
              "AI techniques had failed to solve real-world problems due to \"combinatorial explosion\"",
-             "The First AI Winter"), "_case_type": "ambiguous"},
+             "The Catalysts of Decline"), "_case_type": "ambiguous"},
         turn("ai-perceptron-followup", "And which non-linear problem could a single-layer perceptron not solve?",
              "The exclusive-OR (XOR) problem.", ["XOR"], AI,
              "single-layer networks could not solve non-linearly separable functions, such as the exclusive-OR (XOR) problem",
-             "The First AI Winter"),
+             "The Catalysts of Decline"),
     ),
     (
         turn("ai-transformer-origin", "Which 2017 paper introduced the Transformer?",
              "Vaswani et al.'s Attention Is All You Need.", ["Attention Is All You Need"], AI,
              "In June 2017, Vaswani et al. published the paper \"Attention Is All You Need\", introducing the Transformer",
-             "The Generative Era"),
+             "The Transformer Architecture (2017)"),
         turn("ai-gpt3-scale-followup", "How large was GPT-3 according to the same account?",
              "GPT-3 had 175 billion parameters.", ["175 billion"], AI,
              "GPT-3 (2020): Showed emergent behaviors, demonstrating that simply scaling model size (175 billion parameters)",
@@ -282,8 +282,8 @@ add_doc_pairs(language="es", source=SOCRATES, fmt="md", rows=[
                 "Sócrates murió en 399 a.C.; la deposición de Rómulo Augústulo ocurrió en 476 d.C.",
                 ["399", "476"], SOCRATES,
                 "399 a.C. : Juicio, condena e ingesta de cicuta",
-                "Cronología", case_type="comparison", sources=[SOCRATES, ROME],
-                evidence_items=evidence(SOCRATES, "399 a.C. : Juicio, condena e ingesta de cicuta", "Cronología") + evidence(ROME, "In 476 AD, the Germanic chieftain Odoacer deposed the last Western emperor, Romulus Augustulus", "Permanent Division and Fall")),
+                "Contexto Histórico y Político", case_type="comparison", sources=[SOCRATES, ROME],
+                evidence_items=evidence(SOCRATES, "399 a.C. : Juicio, condena e ingesta de cicuta", "Contexto Histórico y Político") + evidence(ROME, "In 476 AD, the Germanic chieftain Odoacer deposed the last Western emperor, Romulus Augustulus", "Permanent Division and Fall")),
          "_case_type": "comparison", "_user_task": "compare-documents"},
         turn("history-agents-followup", "¿Qué agente o medio produjo cada desenlace?",
              "Sócrates fue ejecutado al beber cicuta; Odoacro depuso a Rómulo Augústulo.",
@@ -334,7 +334,7 @@ add_doc_pairs(language="es", source=FROGS, fmt="md", rows=[
 
 add_doc_pairs(language="en", source=GOTHIC, fmt="txt", rows=[
     (
-        turn("gothic-origin-phase0", "Where and when did Gothic architecture originate?",
+        turn("gothic-origin-baseline", "Where and when did Gothic architecture originate?",
              "In 12th-century France, specifically Île-de-France around Paris.",
              ["France", "12th"], GOTHIC,
              "Originating in 12th-century France and lasting into the 16th century",
@@ -346,7 +346,7 @@ add_doc_pairs(language="en", source=GOTHIC, fmt="txt", rows=[
              "Historical Context"),
     ),
     (
-        turn("gothic-trilogy-phase0", "What innovations form the Gothic Trilogy?",
+        turn("gothic-trilogy-baseline", "What innovations form the Gothic Trilogy?",
              "The pointed arch, ribbed vault, and flying buttress.",
              ["pointed arch", "ribbed vault", "flying buttress"], GOTHIC,
              "The \"Gothic Trilogy\" of architectural innovations consists of",
@@ -447,7 +447,7 @@ add_doc_pairs(language="en", source=ROME, fmt="md", rows=[
 
 add_doc_pairs(language="en", source=SOCIAL, fmt="md", rows=[
     (
-        turn("social-definition-phase0", "What does social engineering exploit in information security?",
+        turn("social-definition-baseline", "What does social engineering exploit in information security?",
              "It manipulates people by exploiting cognitive biases, trust, and psychological triggers.",
              ["cognitive biases", "trust"], SOCIAL,
              "social engineering exploits cognitive biases, trust, and psychological triggers",
@@ -480,7 +480,7 @@ add_doc_pairs(language="en", source=SOCIAL, fmt="md", rows=[
              "The authenticator binds its private key to the legitimate RP ID and refuses the spoofed origin.",
              ["RP ID", "refuses"], SOCIAL,
              "The authenticator permanently binds the private key to the RP ID (the domain)",
-             "FIDO2 Origin Binding"),
+             "The Cryptographic Registration Protocol"),
     ),
 ])
 
@@ -640,8 +640,8 @@ def write_dataset(split: str, path: Path, negatives: list[tuple[str, str, str]])
 
 
 if __name__ == "__main__":
-    write_dataset("tuning", ROOT / "phase0_tuning.yaml", NEGATIVE_TUNING)
-    write_dataset("evaluation", ROOT / "phase0_evaluation.yaml", NEGATIVE_EVALUATION)
+    write_dataset("tuning", ROOT / "baseline_tuning.yaml", NEGATIVE_TUNING)
+    write_dataset("evaluation", ROOT / "baseline_evaluation.yaml", NEGATIVE_EVALUATION)
     tuning_turns = sum(1 + len(q.get("follow_ups", [])) for q in PAIRS if q["split"] == "tuning") + len(NEGATIVE_TUNING)
     eval_turns = sum(1 + len(q.get("follow_ups", [])) for q in PAIRS if q["split"] == "evaluation") + len(NEGATIVE_EVALUATION)
     assert tuning_turns == 60, tuning_turns

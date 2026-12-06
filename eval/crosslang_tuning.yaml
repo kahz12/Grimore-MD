@@ -1,10 +1,10 @@
 version: 2
 set: tuning
-corpus_version: phase0-test-vault-2026-09-22
-# Tuning cases for cross-language and multi-document retrieval. The Phase-0
-# tuning set asks every question in its note's language and never across two
-# notes, so it cannot exercise either failure. Never reuse a fact or note pair
-# from eval/phase0_evaluation.yaml here: that set stays held out.
+corpus_version: baseline-test-vault-2026-09-22
+# Tuning cases for cross-language and multi-document retrieval. The baseline
+# tuning set (eval/baseline_tuning.yaml) asks every question in its note's
+# language and never across two notes, so it exercises neither case. Never reuse a fact or note pair
+# from eval/baseline_evaluation.yaml here: that set stays held out.
 questions:
 - id: xl-es-kotlin-jetbrains
   question: ¿Qué empresa diseñó el lenguaje Kotlin y qué máquina virtual tiene como objetivo principal?

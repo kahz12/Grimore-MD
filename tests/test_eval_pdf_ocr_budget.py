@@ -13,7 +13,7 @@ from eval import benchmark_extraction, check_extraction
 from eval.build_ocr_budget_pdf import DEFAULT_OUTPUT, SCANNED, build
 from grimore.ingest.adapters import pdf
 
-MANIFEST = Path(__file__).resolve().parents[1] / "eval" / "phase4_ocr_budget.yaml"
+MANIFEST = Path(__file__).resolve().parents[1] / "eval" / "pdf_ocr_budget.yaml"
 
 
 def test_budget_fixture_repeats_scan_without_text_layer_and_is_reproducible(tmp_path):

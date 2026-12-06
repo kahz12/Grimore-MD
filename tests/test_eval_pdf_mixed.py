@@ -11,7 +11,7 @@ from eval.benchmark_extraction import _unavailable
 from grimore.ingest.adapters.base import AdapterOptions
 from grimore.ingest.adapters.pdf import PdfAdapter
 
-MANIFEST = Path(__file__).resolve().parents[1] / "eval" / "phase4_mixed.yaml"
+MANIFEST = Path(__file__).resolve().parents[1] / "eval" / "pdf_mixed.yaml"
 
 
 def test_mixed_fixture_has_one_scanned_middle_page():

@@ -40,7 +40,15 @@ def test_pypdf_profile_records_quality_time_and_memory():
     assert current["quality"]["page_diagnostics"] == [{
         "document_id": "humedal-pdf", "ocr_pages": [], "extraction_issues": [],
     }]
-    assert len(legacy["quality"]["failed_checks"]) == 7
+    # How many table rows plain pypdf splits depends on the pypdf release
+    # (see test_legacy_pypdf_baseline_remains_reproducible), so the failure
+    # list is checked against the totals and for the reading-order losses.
+    legacy_totals = legacy["quality"]["totals"]
+    legacy_failed = legacy["quality"]["failed_checks"]
+    assert len(legacy_failed) == sum(
+        score["total"] - score["passed"] for score in legacy_totals.values()
+    )
+    assert sum(check["kind"] == "reading_order" for check in legacy_failed) == 3
     assert "tesseract_languages" in report["profile"]["external_tools"]
 
 
@@ -87,7 +95,7 @@ def test_missing_optional_engine_is_explicit_skip(monkeypatch):
 
 def test_scanned_pdf_quality_failure_does_not_corrupt_worker_json():
     report = benchmark_extraction.benchmark(
-        benchmark_extraction.DEFAULT_MANIFEST.with_name("phase4_ocr.yaml"),
+        benchmark_extraction.DEFAULT_MANIFEST.with_name("pdf_ocr.yaml"),
         engines=["pypdf"], repeat=1,
     )
 

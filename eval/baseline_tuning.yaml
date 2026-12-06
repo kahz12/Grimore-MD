@@ -1,6 +1,6 @@
 version: 2
 set: tuning
-corpus_version: phase0-test-vault-2026-09-22
+corpus_version: baseline-test-vault-2026-09-22
 questions:
 - id: ai-dartmouth
   question: When and where was AI officially named as a field?
@@ -449,7 +449,7 @@ questions:
       locator: Sistema Respiratorio
     review_criteria: 'Debe comunicar correctamente: Mediante bombeo de presión positiva con movimientos
       del piso de la boca.'
-- id: gothic-origin-phase0
+- id: gothic-origin-baseline
   question: Where and when did Gothic architecture originate?
   expected_sources:
   - gothic_architecture
@@ -486,7 +486,7 @@ questions:
         by Abbot Suger
       locator: Historical Context
     review_criteria: 'Debe comunicar correctamente: The Abbey of Saint-Denis, reconstructed by Abbot Suger.'
-- id: gothic-trilogy-phase0
+- id: gothic-trilogy-baseline
   question: What innovations form the Gothic Trilogy?
   expected_sources:
   - gothic_architecture
@@ -670,7 +670,7 @@ questions:
       locator: Nerva-Antonine Dynasty
     review_criteria: 'Debe comunicar correctamente: Hadrian reversed expansion and focused on securing
       borders.'
-- id: social-definition-phase0
+- id: social-definition-baseline
   question: What does social engineering exploit in information security?
   expected_sources:
   - Social Engineering

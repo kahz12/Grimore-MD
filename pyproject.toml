@@ -117,10 +117,9 @@ source = ["grimore"]
 [tool.coverage.report]
 precision = 1
 skip_empty = true
-# Report-only for now — no fail_under gate until the numbers stabilise.
-# Snapshot 2026-07-19: 74% total; thinnest spots are cli.py (31%),
-# operations.py (49%), utils/system.py (42%), utils/backup.py (24%),
-# ingest/observer.py (44%), daemon.py (53%).
+# Coverage is reported, never enforced: there is no fail_under threshold,
+# so a drop shows up in the CI log without failing the job. Run
+# `pytest --cov --cov-report=term-missing` for per-module numbers.
 
 [tool.ruff]
 target-version = "py311"
@@ -143,10 +142,11 @@ ignore = [
 # catch code that only breaks on 3.11 — the py3.11 test matrix job
 # still covers that at runtime.
 python_version = "3.12"
-# Gradual rollout: mypy sees the whole package (so cross-module signatures
-# are real, not Any), but only the packages re-enabled in the overrides
-# below gate CI. Widen the list as modules are cleaned up; the endgame is
-# deleting the blanket ignore_errors.
+# mypy analyses the whole package, so signatures imported across modules
+# keep their real types instead of degrading to Any, but it only reports
+# errors in the packages re-enabled in the overrides below. Add a package
+# there once it type-checks cleanly; when every package is listed, the
+# blanket ignore_errors can go.
 ignore_errors = true
 check_untyped_defs = true
 warn_redundant_casts = true

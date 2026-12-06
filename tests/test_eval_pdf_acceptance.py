@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from eval import run_phase4_acceptance as runner
+from eval import run_pdf_acceptance as runner
 from eval.compare_answers import compare, load_report
 from tests.test_answer_sufficiency import details
 

@@ -14,10 +14,10 @@ from grimore.ingest.adapters.pdf import PdfAdapter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "eval" / "phase4_extraction.yaml"
+MANIFEST = ROOT / "eval" / "pdf_extraction.yaml"
 SOURCE = ROOT / "test_vault" / "test_vault" / "informe_humedal_la_esperanza.pdf"
 SCAN = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
-OCR_MANIFEST = ROOT / "eval" / "phase4_ocr.yaml"
+OCR_MANIFEST = ROOT / "eval" / "pdf_ocr.yaml"
 
 
 def test_pypdf_preserves_visual_order_table_rows_and_page_anchors():
@@ -33,13 +33,16 @@ def test_pypdf_preserves_visual_order_table_rows_and_page_anchors():
 
 def test_legacy_pypdf_baseline_remains_reproducible():
     report = evaluate(MANIFEST, legacy_pypdf_plain=True)
+    totals = report["totals"]
 
+    # Plain extraction bypasses the layout engine, so reading order is lost
+    # on every pypdf release. Table rows are pypdf's own doing: 4.0 through
+    # 7.1.1 split all four, 7.2.0 keeps them on one line. Only the row
+    # count is fixed here, so an upstream release cannot fail this test.
     assert report["passed"] is False
-    assert report["totals"] == {
-        "reading_order": {"passed": 0, "total": 3},
-        "table_rows": {"passed": 0, "total": 4},
-        "page_anchors": {"passed": 6, "total": 6},
-    }
+    assert totals["reading_order"] == {"passed": 0, "total": 3}
+    assert totals["page_anchors"] == {"passed": 6, "total": 6}
+    assert totals["table_rows"]["total"] == 4
 
 
 def test_optional_pdfplumber_preserves_fixed_layout_expectations():

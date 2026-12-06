@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST = Path(__file__).with_name("phase4_extraction.yaml")
+DEFAULT_MANIFEST = Path(__file__).with_name("pdf_extraction.yaml")
 ENGINES = ("pypdf", "pdfplumber", "pymupdf")
 MEASURED_CODE = (
     "eval/benchmark_extraction.py",

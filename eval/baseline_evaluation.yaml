@@ -1,6 +1,6 @@
 version: 2
 set: evaluation
-corpus_version: phase0-test-vault-2026-09-22
+corpus_version: baseline-test-vault-2026-09-22
 questions:
 - id: ai-transformer-origin
   question: Which 2017 paper introduced the Transformer?

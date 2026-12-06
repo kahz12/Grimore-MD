@@ -49,8 +49,8 @@ class TestExtractJsonObject:
 def _router_with_config(cognition: CognitionConfig) -> LLMRouter:
     """Construct a router with a MagicMocked HTTP session.
 
-    The backend refactor moved the wire layer into ``router.backend``
-    (an ``OllamaBackend`` by default). Patching the backend's ``session``
+    The router delegates HTTP to ``router.backend`` (an ``OllamaBackend``
+    by default). Patching the backend's ``session``
     lets these tests keep asserting on the HTTP call shape without
     knowing the dispatcher exists.
     """

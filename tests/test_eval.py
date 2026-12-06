@@ -1101,7 +1101,7 @@ def _pinned_corpus(tmp_path):
     not symlinks: the vault guard rightly rejects links that leave the vault.
     """
     import shutil
-    from eval.run_phase0_baseline import CORPUS_SHA256, SOURCE_VAULT
+    from eval.run_baseline import CORPUS_SHA256, SOURCE_VAULT
     vault = tmp_path / "pinned"
     vault.mkdir()
     for name in CORPUS_SHA256:
@@ -1109,7 +1109,28 @@ def _pinned_corpus(tmp_path):
     return vault
 
 
-def test_phase0_datasets_are_separate_complete_and_grounded(tmp_path):
+def test_baseline_datasets_match_their_generator(tmp_path):
+    """The checked-in YAML must be exactly what the generator writes.
+
+    eval/build_baseline_datasets.py is the reviewable source of truth for both
+    baseline sets. A hand edit to the YAML alone would pass every other check
+    and then be silently reverted the next time someone runs the generator,
+    so edit the tuples in the generator and regenerate instead.
+    """
+    from eval import build_baseline_datasets as builder
+
+    root = Path(__file__).resolve().parents[1] / "eval"
+    for split, negatives in (("tuning", builder.NEGATIVE_TUNING),
+                             ("evaluation", builder.NEGATIVE_EVALUATION)):
+        generated = tmp_path / f"baseline_{split}.yaml"
+        builder.write_dataset(split, generated, negatives)
+        assert generated.read_bytes() == (root / f"baseline_{split}.yaml").read_bytes(), (
+            f"eval/baseline_{split}.yaml differs from its generator; "
+            "run `python eval/build_baseline_datasets.py`"
+        )
+
+
+def test_baseline_datasets_are_separate_complete_and_grounded(tmp_path):
     """Dataset acceptance guard: size, holdout separation and real evidence."""
     root = Path(__file__).resolve().parents[1]
 
@@ -1120,8 +1141,8 @@ def test_phase0_datasets_are_separate_complete_and_grounded(tmp_path):
             out.extend(flatten(case.follow_ups))
         return out
 
-    tuning_roots = load_golden(root / "eval" / "phase0_tuning.yaml")
-    evaluation_roots = load_golden(root / "eval" / "phase0_evaluation.yaml")
+    tuning_roots = load_golden(root / "eval" / "baseline_tuning.yaml")
+    evaluation_roots = load_golden(root / "eval" / "baseline_evaluation.yaml")
     tuning = flatten(tuning_roots)
     evaluation = flatten(evaluation_roots)
     combined = tuning + evaluation
@@ -1158,13 +1179,13 @@ def test_phase0_datasets_are_separate_complete_and_grounded(tmp_path):
 def test_crosslang_tuning_set_is_grounded_and_separate_from_holdout(tmp_path):
     """Cross-language/multi-document tuning cases never borrow held-out ids."""
     root = Path(__file__).resolve().parents[1]
-    cases = load_golden(root / "eval" / "phase1_crosslang_tuning.yaml")
+    cases = load_golden(root / "eval" / "crosslang_tuning.yaml")
     turns = [c for case in cases for c in (case, *case.follow_ups)]
     assert all(c.split == "tuning" for c in turns)
     assert {c.case_type for c in turns} >= {"direct", "comparison"}
     assert {c.language for c in turns} == {"es", "en"}
     assert any(len(c.expected_sources) > 1 for c in turns)
-    held_out = [c for case in load_golden(root / "eval" / "phase0_evaluation.yaml")
+    held_out = [c for case in load_golden(root / "eval" / "baseline_evaluation.yaml")
                 for c in (case, *case.follow_ups)]
     assert {c.id for c in turns}.isdisjoint({c.id for c in held_out})
     assert validate_golden_evidence(cases, _pinned_corpus(tmp_path)) == []

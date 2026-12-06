@@ -9,7 +9,7 @@ from grimore.cognition.oracle import Oracle, _answer_request, _answer_template, 
 
 
 def rejected_candidate():
-    path = Path(__file__).resolve().parents[1] / "eval/experiments/phase4_abstention_rule_rejected.json"
+    path = Path(__file__).resolve().parents[1] / "eval/experiments/abstention_rule_rejected.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 

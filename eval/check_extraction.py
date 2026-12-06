@@ -23,7 +23,7 @@ from grimore.ingest.parser import MarkdownParser
 from grimore.utils.security import SecurityGuard
 from grimore.utils.ocr import validate_ocr_language, validate_ocr_max_pages
 
-DEFAULT_MANIFEST = Path(__file__).with_name("phase4_extraction.yaml")
+DEFAULT_MANIFEST = Path(__file__).with_name("pdf_extraction.yaml")
 CHECK_KINDS = ("reading_order", "table_rows", "page_anchors")
 EVALUATION_SEMANTICS = "fixed-expectations-v2"
 
@@ -232,7 +232,7 @@ def main() -> int:
                         help="OCR attempts per PDF; 0 means unlimited")
     parser.add_argument(
         "--legacy-pypdf-plain", action="store_true",
-        help="Repeat the pre-Phase-4 pypdf extraction for comparison.",
+        help="Extract with plain pypdf, bypassing the layout engine, as a comparison baseline.",
     )
     args = parser.parse_args()
     try:

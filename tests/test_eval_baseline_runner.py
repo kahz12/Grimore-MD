@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from eval import run_phase0_baseline as runner
+from eval import run_baseline as runner
 
 
 @pytest.fixture
@@ -55,6 +55,9 @@ def test_plan_writes_nothing_and_lists_isolated_steps(corpus, config, tmp_path):
     assert [s["id"] for s in schedule["steps"]] == list(runner.STEPS)
     full = next(s for s in schedule["steps"] if s["id"] == "evaluation_full")["argv"]
     assert "--checkpoint" in full and "--retrieval-only" not in full
+    goldens = [s["argv"][s["argv"].index("--golden") + 1]
+               for s in schedule["steps"] if "--golden" in s["argv"]]
+    assert goldens and all(Path(g).is_file() for g in goldens)
     assert not (tmp_path / "ws").exists()
 
 
@@ -81,7 +84,7 @@ def test_workspace_copies_the_pinned_corpus_and_refuses_foreign_inputs(corpus, c
     stray = tmp_path / "stray"
     stray.mkdir()
     (stray / "notes.md").write_text("mine", encoding="utf-8")
-    with pytest.raises(ValueError, match="not a Phase-0 workspace"):
+    with pytest.raises(ValueError, match="not a baseline workspace"):
         runner.prepare(runner.plan(config, stray), stray)
 
 

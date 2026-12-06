@@ -69,8 +69,8 @@ def _assert_same_hits(got, expected, tol=1e-5):
     matrices (gemm), and BLAS accumulates them in a different order. Measured
     over 200 queries against 1000 chunks at 768 dims, the largest disagreement
     was 4.8e-07 -- four float32 eps -- with a median of 7.5e-09, and no query
-    had a different top-20. The tolerance here is 20x that worst case, which
-    still leaves any real ranking bug orders of magnitude outside it.
+    had a different top-20. The tolerance here is 20x that worst case, so a
+    ranking that genuinely differs still lands orders of magnitude outside it.
     """
     assert [[h["note_id"] for h in row] for row in got] == \
            [[h["note_id"] for h in row] for row in expected]

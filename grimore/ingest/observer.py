@@ -3,8 +3,9 @@ File system monitoring for Project Grimore.
 Uses the watchdog library to track changes in the document vault and
 implements a debounce mechanism to avoid processing files while they are
 still being edited. Extension filtering is driven by ``config.vault.formats``
-so the watcher picks up every format the user has enabled (Markdown by
-default; PDFs, ePubs, DOCX, … as later phases ship their adapters).
+so the watcher picks up every format the user has enabled: Markdown by
+default, plus PDF, EPUB, DOCX and any other format with a registered adapter
+once it is listed there.
 """
 import time
 from dataclasses import dataclass

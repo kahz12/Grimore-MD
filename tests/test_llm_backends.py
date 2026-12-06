@@ -53,7 +53,8 @@ def _openai(**cognition) -> OpenAICompatibleBackend:
 
 
 class TestOllamaBackend:
-    """The v2.x default, lifted verbatim. Confirm wire shape didn't drift."""
+    """The default backend. Pins the request and response shapes of Ollama's
+    ``/api/generate`` and ``/api/tags`` calls, streaming included."""
 
     def test_complete_posts_generate_with_json_format(self):
         b = _ollama()

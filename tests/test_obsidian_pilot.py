@@ -35,7 +35,7 @@ def test_empty_template_preserves_pending_denominators():
     result = pilot.report(pilot.template(), as_of=AS_OF)
     assert result["schema_valid"] is True
     assert result["evidence_complete"] is False
-    assert result["automatic_phase_closure"] is False
+    assert result["automatic_pilot_closure"] is False
     assert result["acceptance"] == "pending_human_review"
     assert result["totals"]["expected_pairs"] == result["totals"]["missing_pairs"] == 15
     assert result["totals"]["median_steps_saved"] is None
@@ -47,7 +47,7 @@ def test_complete_measurements_never_automatically_accept(completed):
     result = pilot.report(completed, as_of=AS_OF)
     assert result["evidence_complete"] is True
     assert result["acceptance"] == "pending_human_review"
-    assert result["automatic_phase_closure"] is False
+    assert result["automatic_pilot_closure"] is False
     assert result["totals"]["comparable_pairs"] == result["totals"]["fewer_steps"] == 15
     assert result["totals"]["median_steps_saved"] == 4
     assert result["totals"]["median_seconds_saved"] == 30
@@ -271,5 +271,5 @@ def test_actual_cli_runs_without_grimore_models_or_database(tmp_path):
     result = subprocess.run([sys.executable, str(script), "report", "--input", str(path)],
                             cwd=tmp_path, capture_output=True, text=True, timeout=10)
     assert result.returncode == 0 and not result.stderr
-    assert json.loads(result.stdout)["automatic_phase_closure"] is False
+    assert json.loads(result.stdout)["automatic_pilot_closure"] is False
     assert list(tmp_path.iterdir()) == [path]

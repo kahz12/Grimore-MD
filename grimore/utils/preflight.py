@@ -410,8 +410,8 @@ class PreflightChecker:
                         "with this extension will be skipped during scan."
                     ),
                     fix=(
-                        f"Remove '{key}' from `[vault].formats` in grimore.toml, "
-                        "or wait for a later phase that ships this adapter."
+                        f"Remove '{key}' from `[vault].formats` in grimore.toml: "
+                        "Grimore has no adapter that reads this format."
                     ),
                 ))
                 continue

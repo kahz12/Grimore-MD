@@ -2,7 +2,7 @@ version: 1
 corpus_root: ../output/pdf
 documents:
   - id: humedal-three-scan-pages
-    path: phase4_ocr_budget_humedal.pdf
+    path: ocr_budget_humedal.pdf
     reading_order:
       - page: 1
         passages: [Informe de restauración del Humedal, Resumen ejecutivo, Datos de referencia, Corpus de evaluación Grimore]

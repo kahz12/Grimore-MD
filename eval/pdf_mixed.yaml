@@ -2,7 +2,7 @@ version: 1
 corpus_root: ../output/pdf
 documents:
   - id: humedal-mixed-pdf
-    path: phase4_mixed_humedal.pdf
+    path: mixed_humedal.pdf
     reading_order:
       - page: 1
         passages:

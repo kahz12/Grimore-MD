@@ -211,7 +211,7 @@ class TestDaemonConfig:
         cfg = load_config(str(toml))
         assert isinstance(cfg.daemon, DaemonConfig)
 
-    def test_phase0_observer_fields_have_sensible_defaults(self):
+    def test_observer_fields_have_sensible_defaults(self):
         # The observer knobs are present with conservative defaults (45 s
         # debounce, native watcher, polling off) for users who don't touch
         # [daemon].
@@ -220,7 +220,7 @@ class TestDaemonConfig:
         assert cfg.poll_fallback is False
         assert cfg.poll_interval_s == 30.0
 
-    def test_phase0_observer_fields_load_from_toml(self, tmp_path):
+    def test_observer_fields_load_from_toml(self, tmp_path):
         toml = tmp_path / "grimore.toml"
         toml.write_text(
             "[daemon]\n"
@@ -473,9 +473,10 @@ class TestDaemonSignalHandling:
     def test_signal_handler_takes_no_lock(self, tmp_path, monkeypatch, cache_redirect):
         """The handler can interrupt the main thread mid-write to the event log.
 
-        Taking that lock, or the stop event's, from the handler deadlocks the
-        daemon: a SIGTERM during "daemon_started" hung CI for an hour. Spies
-        stand in for both so a regression fails instead of hanging.
+        If the handler then took that lock, or the stop event's, it would wait
+        on a lock its own thread already holds: the daemon would hang and
+        ignore every later signal until killed. Spies stand in for both locks,
+        so a handler that takes either fails this test instead of hanging it.
         """
         instance, _ = _build_minimal_daemon(tmp_path, monkeypatch, cache_redirect)
         prev_term, prev_int = signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGINT)

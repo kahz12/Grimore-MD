@@ -60,18 +60,18 @@ that tool in clients you trust with those files.
 response snapshots, proof validation and timing. The client receives that
 audit even when the answer abstains. With the control off, this field is absent.
 
-## First editor target: Obsidian
+## Opening sources in Obsidian
 
-Obsidian was selected explicitly by the user for phase 5. The current block
-provides **MCP queries plus non-executing open links**. The next delivered
-block adds a desktop-only Obsidian plugin, shipped
-locally but not installed or manually validated.
+The MCP tools can attach an `obsidian://open` link to each cited source, so a
+client can take the reader straight to the note. Separately, Grimore ships a
+desktop-only Obsidian plugin as a local ZIP (see the README). It is not
+installed automatically and has not been accepted by hand yet.
 
 Supply `obsidian_vault` explicitly as the vault name or ID; it is not inferred
 from the folder name. The generated `obsidian://open` targets use only `vault`
 and `file`, with percent-encoded values. They never create/append/overwrite a
 note or launch an application. A trusted client/user must choose to open them.
-Only Markdown is supported in this block. Heading navigation is provided only
+Only Markdown notes get links. Heading navigation is provided only
 for a hash-matching source; repeated headings and exact chunk offsets are not
 resolved. Modified or unverified files open at document level. Missing files,
 out-of-vault paths and ambiguous note paths have no link. This follows the

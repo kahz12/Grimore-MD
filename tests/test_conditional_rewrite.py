@@ -251,8 +251,13 @@ class TestBackendTimeoutPassthrough:
 
 class TestOptionalCallIsolation:
     """A best-effort call on a tight deadline must not disable the LLM for
-    everything else. Rewrite timeouts opened the shared circuit breaker, which
-    then cancelled both further rewrites AND answer generation."""
+    everything else.
+
+    The follow-up rewrite and answer generation go through one router and
+    one circuit breaker. If the rewrite's timeouts counted as failures, a
+    slow rewrite would open the breaker and cancel the answer as well. Calls
+    marked ``optional`` therefore neither count toward the breaker nor are
+    blocked by it; ordinary calls still are."""
 
     def _router(self):
         from grimore.cognition.llm_router import LLMRouter

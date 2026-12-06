@@ -2,7 +2,7 @@ version: 1
 corpus_root: ../output/pdf
 documents:
   - id: humedal-difficult-layout
-    path: phase4_difficult_humedal.pdf
+    path: difficult_humedal.pdf
     reading_order:
       - page: 1
         passages: [Estaciones de muestreo, Norte-01 funciona como punto de referencia, La calidad del agua se mide el primer martes, Restauración vegetal, cuatro plantas por metro cuadrado, No se aplican herbicidas]

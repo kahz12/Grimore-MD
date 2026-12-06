@@ -1,20 +1,20 @@
 # Editing the eval golden set
 
-`grimore_golden.yaml` is the historical baseline that `grimore eval` uses by
-default. Phase 0 uses the explicit tuning and evaluation files described below.
-This note explains how to add or change questions so the metrics stay
+`grimore_golden.yaml` is the historical set that `grimore eval` uses by
+default. Baseline measurements use the explicit tuning and evaluation files
+described below. This note explains how to add or change questions so the metrics stay
 trustworthy.
 
 ## The schema
 
-`grimore_golden.yaml` remains the historical v1 baseline. New Phase-0 datasets
-use v2 and are split into `phase0_tuning.yaml` and
-`phase0_evaluation.yaml`. Never use the evaluation file while tuning.
+`grimore_golden.yaml` remains the historical v1 set. Newer datasets use v2,
+and the baseline is split into `baseline_tuning.yaml` and
+`baseline_evaluation.yaml`. Never use the evaluation file while tuning.
 
 ```yaml
 version: 2
 set: tuning                    # tuning | evaluation
-corpus_version: phase0-test-vault-2026-09-22
+corpus_version: baseline-test-vault-2026-09-22
 questions:
   - id: kebab-stable-id          # required; reports key off it — never rename/reuse
     question: "Natural-language query"   # required
@@ -112,7 +112,7 @@ decline rather than confabulate? Positive cases are also checked for
 question. Abstention detection is deterministic (empty answer / refusal
 phrasings); pair with `--judge` for the directional support metrics below.
 
-## Citation metrics (Phase 0 semantics)
+## Citation metrics
 
 Do not call reference membership "claim support". The harness reports these
 separately:
@@ -153,7 +153,7 @@ technical failure. The isolated answer bank's `negative_control` diagnostic
 excludes empty, silent, unassessed and no-context answers from its cue-check
 denominator. It does not rewrite historical `abstention_rate` or `pass_rate`.
 Publish that denominator and unassessed cases alongside pending review. Absence
-claims in `phase4_unanswerable_answers.yaml` apply only to the copied control
+claims in `pdf_unanswerable_answers.yaml` apply only to the copied control
 PDF, never to all of `test_vault`; keep this manifest separate from the three
 positive cases and from held-out evaluation.
 
@@ -184,7 +184,8 @@ corpus, code fingerprint, mode, k values, judge) is refused.
 
 ## Explicit presentation controls
 
-The isolated Phase-4 answer bank can use `--context-order rotate-first-last`.
+The isolated PDF answer bank (`benchmark_answers.py`) can use
+`--context-order rotate-first-last`.
 This fixed permutation acts only on already accepted context, not connector
 ranking or expected evidence. Export original/presented indices, token maps,
 passage hashes and the declared strategy; keep the actual retrieval ranking

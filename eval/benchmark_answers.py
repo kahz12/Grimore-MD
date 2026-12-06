@@ -36,8 +36,8 @@ from grimore.ingest.parser import MarkdownParser, extraction_diagnostics
 from grimore.session import Session
 from grimore.utils.config import load_config
 
-DEFAULT_CASES = REPO_ROOT / "eval/phase4_difficult_answers.yaml"
-DEFAULT_PDF = REPO_ROOT / "output/pdf/phase4_difficult_humedal.pdf"
+DEFAULT_CASES = REPO_ROOT / "eval/pdf_difficult_answers.yaml"
+DEFAULT_PDF = REPO_ROOT / "output/pdf/difficult_humedal.pdf"
 LOCAL_HOST = "http://127.0.0.1:11434"
 MEASURED_CODE = (
     "eval/benchmark_answers.py", "eval/benchmark_extraction.py",
@@ -177,7 +177,7 @@ def benchmark(cases_path: Path, pdf: Path, config_path: Path, *, model: str | No
     # calls or synthetic retrieval. Optional context-order perturbation acts
     # only AFTER the ordinary ranking, top_k selection and budget acceptance.
     config.ingest.chunker = "markdown"
-    with tempfile.TemporaryDirectory(prefix="grimore-phase4-answers-") as temporary, local_endpoint():
+    with tempfile.TemporaryDirectory(prefix="grimore-pdf-answers-") as temporary, local_endpoint():
         root = Path(temporary)
         vault = root / "vault"
         vault.mkdir()

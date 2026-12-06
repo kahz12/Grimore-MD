@@ -1,8 +1,8 @@
 """Plan by default; --execute builds the baseline in an isolated workspace.
 
 The workspace receives a copy of exactly the twelve files the tuning and
-evaluation datasets (eval/phase0_*.yaml) declare (corpus_version
-phase0-test-vault-2026-09-22), verified by SHA-256, plus
+evaluation datasets (eval/baseline_*.yaml) declare under their shared
+corpus_version, verified by SHA-256, plus
 the given grimore.toml and an index of its own. The reference vault, the
 developer's database and earlier reports are never written. Each step runs in
 a fresh `grimore` process from the workspace. Full-model steps use
@@ -47,7 +47,7 @@ CORPUS_SHA256 = {
     "roman_empire.md": "98c05b49210c7c29fbc4b61d940da8bccf32e18a856ab81af8ffb3b6d7cdf443",
     "social_engineering_defense.md": "b6b115ee435f9f8e1dee5efbb984a76ce28195c5c2178c1fe410e37f51f9ed1c",
 }
-MARKER = "phase0-workspace.json"
+MARKER = "baseline-workspace.json"
 SPLITS = ("tuning", "evaluation")
 STEPS = ("scan", "tuning_retrieval", "evaluation_retrieval", "tuning_full", "evaluation_full")
 
@@ -83,7 +83,7 @@ def step_argv(step: str) -> list[str]:
     if step == "scan":
         return ["scan", "--no-dry-run"]
     split, mode = step.split("_")
-    argv = ["eval", "--golden", str(REPO_ROOT / f"eval/phase0_{split}.yaml"), "--json",
+    argv = ["eval", "--golden", str(REPO_ROOT / f"eval/baseline_{split}.yaml"), "--json",
             "--export", f"reports/{step}.json", "--history", "reports/history.jsonl"]
     if mode == "retrieval":
         argv.append("--retrieval-only")
@@ -102,7 +102,7 @@ def plan(config: Path, workspace: Path | None) -> dict:
         "config": str(config), "config_sha256": sha256(config),
         "model_llm_local": settings.cognition.model_llm_local,
         "model_embeddings_local": settings.cognition.model_embeddings_local,
-        "corpus_version": "phase0-test-vault-2026-09-22", "corpus_sha256": CORPUS_SHA256,
+        "corpus_version": "baseline-test-vault-2026-09-22", "corpus_sha256": CORPUS_SHA256,
         "steps": [{"id": step, "argv": ["grimore", *step_argv(step)]} for step in STEPS],
         "limitations": [
             "Default action only prepares a plan; no models, files or processes.",
@@ -123,7 +123,7 @@ def prepare(schedule: dict, workspace: Path) -> None:
             raise ValueError(f"{workspace} was prepared with other inputs; use a new workspace")
         return
     if workspace.exists() and any(workspace.iterdir()):
-        raise ValueError(f"{workspace} exists and is not a Phase-0 workspace")
+        raise ValueError(f"{workspace} exists and is not a baseline workspace")
     vault = workspace / "test_vault" / "test_vault"
     vault.mkdir(parents=True)
     (workspace / "reports").mkdir()

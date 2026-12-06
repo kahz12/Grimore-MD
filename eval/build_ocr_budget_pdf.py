@@ -12,7 +12,7 @@ from pypdf import PdfReader, PdfWriter
 
 ROOT = Path(__file__).resolve().parents[1]
 SCANNED = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
-DEFAULT_OUTPUT = ROOT / "output" / "pdf" / "phase4_ocr_budget_humedal.pdf"
+DEFAULT_OUTPUT = ROOT / "output" / "pdf" / "ocr_budget_humedal.pdf"
 
 
 def build(output: Path) -> Path:

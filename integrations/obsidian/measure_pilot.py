@@ -233,7 +233,7 @@ def report(data: dict, *, as_of: datetime | None = None) -> dict:
     return {
         "schema_valid": True, "integration": "obsidian-readonly",
         "as_of": now.isoformat(), "evidence_complete": all(row["evidence_complete"] for row in results),
-        "acceptance": "pending_human_review", "automatic_phase_closure": False,
+        "acceptance": "pending_human_review", "automatic_pilot_closure": False,
         "totals": {**totals, "missing_pairs": expected_pairs - totals["observed_pairs"],
                    "excluded_pairs": totals["observed_pairs"] - totals["comparable_pairs"],
                    "median_steps_saved": statistics.median(step_deltas) if step_deltas else None,
