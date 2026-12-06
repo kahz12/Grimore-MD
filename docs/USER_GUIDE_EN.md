@@ -634,7 +634,12 @@ answer-quality metrics. Defaults to `eval/grimore_golden.yaml`.
 - `--retrieval-k` — depth of the ranked pool scored for Hit@k / MRR,
   independent of `--top-k` (default 10).
 - `--retrieval-only` — score ranking only and skip answer generation.
-  Fast, deterministic, and needs no chat model — run it on every change.
+  Fast, and runs without a chat model — run it on every change. Single
+  questions rank the same way on every run (with the default `rerank`
+  off). Follow-ups that refer back to an earlier turn ("and who
+  organised it?") still use the chat model to rewrite their query, so
+  their ranking can vary between runs; without a chat model they are
+  searched as typed and rank worse.
 - `--baseline` — run twice, hybrid (RRF) vs dense-only, and show the
   per-metric delta so you can see what BM25 fusion is buying you.
 - `--no-judge` — skip the LLM-as-judge pass (handy offline / fast CI).
@@ -648,6 +653,10 @@ answer-quality metrics. Defaults to `eval/grimore_golden.yaml`.
   ```bash
   grimore eval --retrieval-only --export run.json --compare last-good.json
   ```
+
+  A follow-up whose ranking changes from one run to the next counts as a
+  regression, so re-run before treating a lone follow-up regression as
+  real.
 
 - `--checkpoint` — save each finished case to a JSONL file and resume from
   it when the same command runs again. Use it for long runs with a real

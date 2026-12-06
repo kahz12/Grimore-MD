@@ -1,5 +1,5 @@
 version: 1
-corpus_root: ../output/pdf
+corpus_root: pdf
 documents:
   - id: humedal-mixed-pdf
     path: mixed_humedal.pdf

@@ -855,7 +855,8 @@ def eval(
     ),
     retrieval_only: bool = typer.Option(
         False, "--retrieval-only",
-        help="Score ranking only — skip answer generation. Fast, deterministic, CI-friendly.",
+        help=("Score ranking only — skip answer generation. Fast; follow-ups still use the "
+              "chat model to rewrite their query, so they can vary between runs."),
     ),
     baseline: bool = typer.Option(
         False, "--baseline",

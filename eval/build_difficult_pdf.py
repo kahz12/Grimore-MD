@@ -10,7 +10,7 @@ from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = ROOT / "output" / "pdf" / "difficult_humedal.pdf"
+DEFAULT_OUTPUT = ROOT / "eval" / "pdf" / "difficult_humedal.pdf"
 SCANNED = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
 
 

@@ -64,10 +64,17 @@ determinism profiles:
 * **Full** (default) — ``oracle.ask`` per turn: retrieval ranking *and* the
   generated answer, so every metric is populated.
 * **Retrieval-only** (``generate=False``) — ``oracle.retrieve`` per turn:
-  ranks sources without an answer LLM call. Fast and deterministic given the
-  index, so it's the mode to gate CI on. Generation metrics (citation
-  validity, cited-answer rate, keyword recall, judge) are reported as
-  ``None``, not 0.0.
+  ranks sources without the answer LLM call, so it is fast and runs without
+  a chat model. Single questions rank identically on every run against the
+  same index, as long as ``rerank`` is off (the default) or uses the
+  cross-encoder engine. Follow-ups that point back at an earlier turn still
+  go through the chat-model query rewrite, exactly as in ``ask``, and can
+  rank differently from one run to the next; a ``--compare`` between two
+  runs of unchanged code can therefore report a regression on one of them.
+  With no chat model reachable the rewrite falls back to the question as
+  typed, which is stable but ranks those follow-ups worse than the real
+  pipeline does. Generation metrics (citation validity, cited-answer rate,
+  keyword recall, judge) are reported as ``None``, not 0.0.
 
 Ranking depth is decoupled from context depth: ``top_k`` sizes the answer's
 context window, while ``retrieval_k`` (≥ ``top_k``, default 10) sizes the
@@ -1485,9 +1492,10 @@ def run_eval(session, cases: list[EvalCase], *, top_k: int = 5,
     ``top_k`` sizes the generation context; ``retrieval_k`` (≥ ``top_k``) is
     the ranking-pool depth scored by Hit@k / MRR, so MRR@10 is real even with
     a top-5 answer. ``generate=False`` is retrieval-only mode: it calls
-    ``oracle.retrieve`` instead of ``oracle.ask``, skipping the answer LLM —
-    fast, deterministic ranking data with the generation metrics reported as
-    ``None``.
+    ``oracle.retrieve`` instead of ``oracle.ask``, skipping the answer LLM,
+    and reports the generation metrics as ``None``. Follow-ups that need the
+    history-aware rewrite still call the chat model, so their ranking is not
+    guaranteed to repeat between runs (see the module docstring).
 
     ``checkpoint`` makes a long run resumable: every finished top-level case
     is appended to that JSONL file, and rerunning with the same file restores

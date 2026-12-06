@@ -634,9 +634,11 @@ def _do_eval(
     re-parsing the rendered output. Never raises on a per-case failure —
     the harness already converts those into zero-recall turns.
 
-    ``retrieval_only`` skips answer generation (no LLM ask) and scores
-    ranking metrics alone — fast and deterministic for CI. It also forces
-    the judge off, since there's no answer to rate.
+    ``retrieval_only`` skips answer generation (no answer LLM call) and
+    scores ranking metrics alone, which is fast enough to run on every
+    change. Follow-ups that need the history-aware query rewrite still call
+    the chat model, so they can rank differently between runs. It also
+    forces the judge off, since there's no answer to rate.
 
     ``baseline`` runs the suite twice — hybrid (RRF) vs dense-only — and
     renders the per-metric delta to quantify what fusion buys. The return

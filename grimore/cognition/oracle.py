@@ -721,8 +721,8 @@ class Oracle:
 
         Returns the original ``question`` unchanged when there's no history,
         or whenever the rewrite LLM call fails (circuit open, Ollama down,
-        unparseable JSON) — retrieval then behaves exactly as it did before
-        conversation memory existed.
+        unparseable JSON); retrieval then runs on the question as typed, the
+        same as for a first turn.
         """
         if not history:
             return question

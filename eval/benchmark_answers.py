@@ -37,7 +37,7 @@ from grimore.session import Session
 from grimore.utils.config import load_config
 
 DEFAULT_CASES = REPO_ROOT / "eval/pdf_difficult_answers.yaml"
-DEFAULT_PDF = REPO_ROOT / "output/pdf/difficult_humedal.pdf"
+DEFAULT_PDF = REPO_ROOT / "eval/pdf/difficult_humedal.pdf"
 LOCAL_HOST = "http://127.0.0.1:11434"
 MEASURED_CODE = (
     "eval/benchmark_answers.py", "eval/benchmark_extraction.py",

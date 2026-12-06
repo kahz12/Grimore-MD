@@ -677,8 +677,13 @@ recuperación y calidad de respuesta. Por defecto usa
 - `--retrieval-k` — profundidad del pool rankeado que puntúa Hit@k / MRR,
   independiente de `--top-k` (defecto 10).
 - `--retrieval-only` — puntúa solo el ranking y salta la generación de
-  respuestas. Rápido, determinista y sin modelo de chat — córrelo en
-  cada cambio.
+  respuestas. Rápido y funciona sin modelo de chat — córrelo en cada
+  cambio. Las preguntas sueltas dan el mismo ranking en cada corrida (con
+  `rerank` desactivado, como viene por defecto). Los seguimientos que
+  remiten a un turno anterior ("¿y quién lo organizó?") siguen usando el
+  modelo de chat para reescribir su consulta, así que su ranking puede
+  variar entre corridas; sin modelo de chat se buscan tal cual y rankean
+  peor.
 - `--baseline` — corre dos veces, híbrido (RRF) vs solo-denso, y muestra
   el delta por métrica para ver qué aporta la fusión con BM25.
 - `--no-judge` — salta el paso del LLM-juez (útil sin red / CI rápido).
@@ -692,6 +697,10 @@ recuperación y calidad de respuesta. Por defecto usa
   ```bash
   grimore eval --retrieval-only --export run.json --compare last-good.json
   ```
+
+  Un seguimiento cuyo ranking cambia de una corrida a otra cuenta como
+  regresión, así que repite la corrida antes de dar por real una regresión
+  aislada en un seguimiento.
 
 - `--checkpoint` — guarda cada caso terminado en un archivo JSONL y retoma
   desde él al repetir el mismo comando. Úsalo en ejecuciones largas con un

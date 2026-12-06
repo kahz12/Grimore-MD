@@ -13,8 +13,7 @@ No lo consideres una publicación del catálogo comunitario.
    de datos. No se modifica el modo restringido automáticamente.
 5. Habilita el complemento y configura sus rutas. No se conecta al cargar.
    La configuración de Grimore debe apuntar a la misma bóveda física.
-6. Prueba búsqueda, fuentes, alertas, apertura y desconexión siguiendo la guía
-   docs/OBSIDIAN_PLUGIN_ES.md del repositorio.
+6. Prueba búsqueda, fuentes, alertas, apertura y desconexión.
 
 Solo escritorio. Sin generación de respuestas ni edición de notas/decisiones.
 Los embeddings remotos requieren autorización expresa. Grimore puede mantener
