@@ -560,7 +560,9 @@ wikilinks to its strongest matches.
   `cognition.connect_threshold` (0.7). Lower = more (noisier) suggestions.
 
 The block is regenerated, not appended-to — running `connect` repeatedly is
-safe.
+safe. Grimore never reads the block back as part of the note: tagging,
+embeddings, search and the change check all see the note without it, so
+earlier suggestions do not feed later ones.
 
 ### `ask`
 

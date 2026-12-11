@@ -29,6 +29,23 @@ logger = get_logger(__name__)
 _WIKILINK_FORBIDDEN = re.compile(r"[\[\]\|\r\n]+")
 
 _SECTION_HEADER = "## 🔗 Suggested Connections"
+# The section as inject_links writes it: from its header to the next blank
+# line or the end of the note, at the start of the body or after a blank line.
+_INJECTED_SECTION_RE = re.compile(
+    rf"(?:\A|\n\n){re.escape(_SECTION_HEADER)}.*?(?=\n\n|\Z)", re.DOTALL,
+)
+
+
+def strip_injected_links(text: str) -> str:
+    """Return ``text`` without the Suggested Connections section Grimore wrote.
+
+    The section stays in the file for Obsidian, but it is Grimore's own
+    output: read back as note content, it would leak other notes' titles into
+    summaries and tags, pull the note's embedding towards the notes it
+    already links to (so ``connect`` keeps suggesting them), and change the
+    content hash on every ``connect`` run.
+    """
+    return _INJECTED_SECTION_RE.sub("", text).rstrip() if _SECTION_HEADER in text else text
 
 
 def _safe_wikilink_title(raw: str) -> str:

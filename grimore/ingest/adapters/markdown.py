@@ -21,6 +21,7 @@ from grimore.ingest.adapters.base import (
     ExtractedSection,
 )
 from grimore.ingest.adapters.registry import register
+from grimore.output.link_injector import strip_injected_links
 from grimore.utils.hashing import calculate_content_hash, sha256_file
 from grimore.utils.logger import get_logger
 from grimore.utils.security import SecurityGuard
@@ -117,7 +118,8 @@ class MarkdownAdapter:
         with open(file_path, "r", encoding="utf-8") as fh:
             post = frontmatter.load(fh)
 
-        content = post.content
+        # The links section Grimore injected is its own output, not the note's.
+        content = strip_injected_links(post.content)
         metadata = dict(post.metadata)
 
         title = metadata.get("title")

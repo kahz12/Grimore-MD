@@ -597,7 +597,9 @@ mejores coincidencias.
   sugerencias (más ruidosas).
 
 El bloque se regenera, no se concatena — ejecutar `connect` repetidamente
-es seguro.
+es seguro. Grimore nunca vuelve a leer el bloque como parte de la nota: el
+etiquetado, los embeddings, la búsqueda y la detección de cambios ven la
+nota sin él, así que las sugerencias anteriores no alimentan las siguientes.
 
 ### `ask`
 

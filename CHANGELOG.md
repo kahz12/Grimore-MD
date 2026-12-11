@@ -75,6 +75,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws the graph from the wikilinks that `grimore connect` writes.
 
 ### Fixed
+- Grimore read its own `## 🔗 Suggested Connections` section back as note
+  content. Other notes' titles leaked into summaries and tags, the links
+  pulled a note's embedding towards the notes it already linked to (so
+  `connect` kept suggesting them), and every `connect` run changed the
+  content hash and forced a re-tag. The Markdown reader now drops the
+  section; it stays in the file for Obsidian. Notes that already have it
+  are re-tagged and re-embedded once on the next scan.
 - Markdown notes no longer get Grimore's diagnostics in their frontmatter.
   `section_analysis` (dozens of lines per long note) and `extraction` now go
   only to the sidecars of non-Markdown files; extraction coverage is also
