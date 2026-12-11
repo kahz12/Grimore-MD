@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     of turns instead of 96%, with no regressions.
   Set `bm25_weight = 1` to restore the previous ranking.
 
+### Removed
+- `grimore.collaboration`, the preparatory permission kernel. Nothing
+  imported it and no surface used it.
+
 ### Fixed
 - `grimore daemon` could hang for good on SIGTERM or Ctrl-C, ignoring further
   signals until killed. The handler wrote to the event log and set the stop

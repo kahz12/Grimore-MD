@@ -129,10 +129,6 @@ narrowing is available on `POST /api/search` as `category` / `tags` / `formats`.
 | `/thread save\|resume\|list` | Persist shell conversations as JSONL under `~/.grimore/threads` and resume them across sessions. |
 | OpenAI-compatible backend | Point Grimore at llama.cpp server, vLLM, LM Studio, OpenRouter or OpenAI by setting `[cognition].llm_backend = "openai"`. |
 
-Collaboration is **not enabled** on these surfaces. A preparatory
-library-scoped permission contract defines roles and a tested decision kernel; user authentication and end-to-end
-enforcement remain pending. The existing shared API token is not a user account.
-
 ## Architecture
 
 ```mermaid
