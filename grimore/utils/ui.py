@@ -158,7 +158,13 @@ def kv_table(rows: list[tuple[str, object]]) -> Table:
     return t
 
 
-def tag_frequency_table(rows: list[tuple[str, int]], width: int = 20) -> Table:
+def tag_frequency_table(
+    rows: list[tuple[str, int]],
+    width: int = 20,
+    *,
+    label: str = "Tag",
+    count_label: str = "Uses",
+) -> Table:
     """Creates a table showing tag frequency with relative visual bars."""
     t = Table(
         box=box.SIMPLE,
@@ -167,8 +173,8 @@ def tag_frequency_table(rows: list[tuple[str, int]], width: int = 20) -> Table:
         padding=(0, 2),
         pad_edge=False,
     )
-    t.add_column("Tag", style="grimore.primary", no_wrap=True)
-    t.add_column("Uses", justify="right", style="grimore.accent", no_wrap=True)
+    t.add_column(label, style="grimore.primary", no_wrap=True)
+    t.add_column(count_label, justify="right", style="grimore.accent", no_wrap=True)
     t.add_column("Frequency")
 
     if not rows:

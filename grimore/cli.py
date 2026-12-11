@@ -1019,6 +1019,75 @@ def tags(
 
 
 @app.command(rich_help_panel="Knowledge ops")
+def overview(
+    per_category: int = typer.Option(
+        5, "--per-category", "-n",
+        help="Notes shown under each category, with their summary (0 shows counts only).",
+    ),
+    tag_limit: int = typer.Option(15, "--tags", "-t", help="How many of the most-used tags to show."),
+):
+    """🗺️  What your vault is about: its categories, most-used tags and note summaries.
+
+    Built from what Grimore already indexed, with no model call, so it is
+    instant. Use it for questions about the whole vault; ``ask`` only sees
+    the few passages closest to a question.
+    """
+    from grimore.overview import build_overview
+
+    setup_logger()
+    config = load_config()
+    db = Database(config.memory.db_path)
+    view = build_overview(db, per_category=max(per_category, 0), top_tags=max(tag_limit, 0))
+
+    if view.total == 0:
+        console.print(ui.info_panel(
+            "Nothing indexed yet. Run [cyan]grimore scan --no-dry-run[/] first.",
+            title="Empty index",
+        ))
+        return
+
+    formats = " · ".join(f"{count} {fmt}" for fmt, count in view.formats.items())
+    ui.command_header("overview", f"{view.total} notes · {formats}")
+
+    ui.section("Topics")
+    console.print(ui.tag_frequency_table(
+        [(c.name or "Uncategorised", c.count) for c in view.categories],
+        label="Category", count_label="Notes",
+    ))
+
+    if view.top_tags:
+        ui.section(f"Most-used tags · {view.distinct_tags} in use")
+        line = Text("   ")
+        for index, (name, count) in enumerate(view.top_tags):
+            if index:
+                line.append("  ·  ", style="grimore.muted")
+            line.append(name, style="grimore.primary")
+            line.append(f" {count}", style="grimore.accent")
+        console.print(line)
+
+    if per_category > 0:
+        for category in view.categories:
+            ui.section(f"{category.name or 'Uncategorised'} · {category.count}")
+            for note in category.notes:
+                row = Text("   • ", style="grimore.muted")
+                row.append(note.title, style="grimore.primary")
+                if note.summary:
+                    row.append(" — ", style="grimore.muted")
+                    row.append(note.summary)
+                console.print(row)
+            hidden = category.count - len(category.notes)
+            if hidden > 0:
+                console.print(Text(f"   + {hidden} more", style="grimore.muted"))
+
+    console.print()
+    if view.uncategorised:
+        ui.tip(
+            f"{view.uncategorised} notes have no category. Add the ones your vault needs "
+            "with [cyan]grimore category add <path>[/]; notes get them when next tagged."
+        )
+
+
+@app.command(rich_help_panel="Knowledge ops")
 def dedupe(
     threshold: float = typer.Option(
         None,

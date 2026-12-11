@@ -118,6 +118,7 @@ class GrimoreShell:
             "ask": self._cmd_ask,
             "status": self._cmd_status,
             "tags": self._cmd_tags,
+            "overview": self._cmd_overview,
             "scan": self._cmd_scan,
             "connect": self._cmd_connect,
             "prune": self._cmd_prune,
@@ -597,6 +598,14 @@ class GrimoreShell:
         args = parser.parse_args(argv)
         from grimore.cli import tags
         tags(limit=args.limit)
+
+    def _cmd_overview(self, argv: Sequence[str]) -> None:
+        parser = _NonExitingArgParser(prog="overview", add_help=True)
+        parser.add_argument("-n", "--per-category", type=int, default=5)
+        parser.add_argument("-t", "--tags", type=int, default=15)
+        args = parser.parse_args(argv)
+        from grimore.cli import overview
+        overview(per_category=args.per_category, tag_limit=args.tags)
 
     def _cmd_scan(self, argv: Sequence[str]) -> None:
         parser = _NonExitingArgParser(prog="scan", add_help=True)
@@ -1442,6 +1451,11 @@ class GrimoreShell:
         ),
         "status": "/status\n  Vault, cognition, daemon dashboard.",
         "tags": "/tags [-n N]\n  Top-N tags by frequency (default 30).",
+        "overview": (
+            "/overview [-n N] [-t N]\n"
+            "  What the vault is about: categories, top tags and note summaries.\n"
+            "  Use it for questions about all your notes; asking only sees a few passages."
+        ),
         "scan": (
             "/scan [-p PATH] [--dry-run|--no-dry-run] [--json] [--yes]\n"
             "  Tag and index notes. --no-dry-run prompts before writing."

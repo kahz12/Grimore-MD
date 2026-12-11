@@ -113,8 +113,20 @@ grimore ask "what do the PDFs say?" --format pdf
 ```
 
 Filters combine with AND, repeated `--tag` included, and restrict what is
-searched at all — so the Oracle can only cite from what survives them. The same
-narrowing is available on `POST /api/search` as `category` / `tags` / `formats`.
+searched at all — so the Oracle can only cite from what survives them.
+
+### What is my vault about?
+
+`ask` answers from the few passages closest to the question, so it cannot
+answer questions about the whole vault. `overview` can, from what Grimore
+already indexed and with no model call:
+
+```bash
+grimore overview          # categories, most-used tags, each note's summary
+grimore overview -n 0     # counts only
+```
+
+In the shell it is `/overview`.
 
 ## Beyond the terminal
 

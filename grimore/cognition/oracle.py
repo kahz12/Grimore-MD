@@ -625,7 +625,7 @@ class Oracle:
     def _normalize_history(history) -> list[dict]:
         """Coerce request-supplied ``history`` into a safe list of turns.
 
-        ``history`` arrives from the HTTP API / MCP caller (or the shell's
+        ``history`` arrives from an MCP caller (or the shell's
         own turn log) and is interpolated into both the retrieval-rewrite
         prompt and the system prompt. Retrieved note content and
         ``extra_sources`` are sanitised on their own paths; history needs the
@@ -852,7 +852,7 @@ class Oracle:
         """
         # An explicitly empty scope is a final answer, not a cue to retry
         # globally. Avoid even embedding the question so direct Oracle users
-        # get the same fail-closed behaviour as the HTTP API. Pinned sources
+        # get the same fail-closed behaviour as MCP callers. Pinned sources
         # remain usable because they were selected explicitly by the caller.
         if filter_note_ids is not None and not filter_note_ids and not extra_sources:
             if timings is not None:

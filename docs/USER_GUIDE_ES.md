@@ -25,6 +25,7 @@
    - [`ask`](#ask)
    - [`eval`](#eval)
    - [`tags`](#tags)
+   - [`overview`](#overview)
    - [`dedupe`](#dedupe)
    - [`prune`](#prune)
    - [`status`](#status)
@@ -725,6 +726,27 @@ grimore tags [-n N]
 
 Tabla de frecuencia de todas las etiquetas en uso. `-n` limita las filas
 mostradas (por defecto 30).
+
+### `overview`
+
+```bash
+grimore overview [-n N] [-t N]
+```
+
+De qué trata la bóveda, construido con lo que Grimore ya indexó y sin llamar
+al modelo: cada categoría con su número de notas (las notas sin categoría al
+final), las etiquetas más usadas y, bajo cada categoría, sus primeras notas
+por título con el resumen de una línea que Grimore escribió para ellas.
+
+- `-n, --per-category` — notas listadas por categoría (por defecto 5; `0`
+  muestra solo los conteos).
+- `-t, --tags` — cuántas de las etiquetas más usadas mostrar (por defecto 15).
+
+Úsalo para preguntas sobre todas tus notas ("¿de qué tratan mis notas?").
+`ask` no puede responderlas: solo ve los pocos pasajes más cercanos a la
+pregunta. Los resúmenes se leen del frontmatter de cada nota, o de su sidecar
+en archivos que no son Markdown, así que una bóveda escaneada solo en
+dry-run no muestra ninguno.
 
 ### `dedupe`
 

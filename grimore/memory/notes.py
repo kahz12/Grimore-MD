@@ -419,6 +419,21 @@ class NotesMixin(DbBase):
             )
             conn.commit()
 
+    def get_overview_rows(self) -> list[tuple[str, str, str, str, Optional[str]]]:
+        """``(title, category, format, path, sidecar_path)`` for every note.
+
+        Sorted by title, case-insensitively; a missing category is ``""``.
+        """
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT title, COALESCE(category, ''), COALESCE(format, 'md'), path, sidecar_path
+                FROM notes
+                ORDER BY title COLLATE NOCASE
+                """
+            ).fetchall()
+        return [tuple(row) for row in rows]
+
     def get_category_frequency(self) -> list[tuple[str, int]]:
         """All categories currently in use, sorted by number of notes (desc)."""
         with self._get_connection() as conn:

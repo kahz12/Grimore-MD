@@ -1,7 +1,7 @@
 """Describe whether cognition traffic stays on this device.
 
 This module deliberately performs no DNS lookup and opens no connection.  It
-is used by status surfaces, including the web UI, so inspecting privacy mode
+is used by status surfaces, including MCP, so inspecting privacy mode
 must never create the network activity it is trying to describe.
 """
 from __future__ import annotations

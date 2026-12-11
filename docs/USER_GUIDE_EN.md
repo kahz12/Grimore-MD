@@ -23,6 +23,7 @@
    - [`ask`](#ask)
    - [`eval`](#eval)
    - [`tags`](#tags)
+   - [`overview`](#overview)
    - [`dedupe`](#dedupe)
    - [`prune`](#prune)
    - [`status`](#status)
@@ -683,6 +684,26 @@ grimore tags [-n N]
 ```
 
 Frequency table of every tag in use. `-n` caps the rows shown (default 30).
+
+### `overview`
+
+```bash
+grimore overview [-n N] [-t N]
+```
+
+What the vault is about, built from what Grimore already indexed and with no
+model call: every category with its note count (uncategorised notes last),
+the most-used tags, and under each category its first notes by title with
+the one-line summary Grimore wrote for them.
+
+- `-n, --per-category` — notes listed under each category (default 5; `0`
+  shows counts only).
+- `-t, --tags` — how many of the most-used tags to show (default 15).
+
+Use it for questions about all your notes ("what are my notes about?").
+`ask` cannot answer those: it sees only the few passages closest to the
+question. Summaries are read from each note's frontmatter, or its sidecar for
+non-Markdown files, so a vault scanned only in dry-run shows none.
 
 ### `dedupe`
 

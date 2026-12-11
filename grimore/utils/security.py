@@ -190,8 +190,7 @@ class SecurityGuard:
         ips = sorted((str(addr) for addr in addrs), key=lambda s: ":" in s)
         return {host: ips}
 
-    # Default ceiling on a request-supplied ``top_k`` across the HTTP API
-    # and the MCP server. A large value inflates retrieval + context
+    # Default ceiling on a request-supplied ``top_k`` for the MCP server. A large value inflates retrieval + context
     # assembly work — an amplification lever for an (even authenticated)
     # caller — while the cap stays well above any realistic retrieval depth.
     MAX_TOP_K = 50

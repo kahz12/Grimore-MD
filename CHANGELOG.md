@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `grimore overview` and `/overview` in the shell: what the vault is about,
+  from the index and with no model call. Every category with its note count,
+  the most-used tags, and each category's first notes with their summaries.
+  `ask` cannot answer "what are my notes about?": it only sees the few
+  passages closest to the question.
+
 ### Changed
 - Long notes are tagged from 4 parts spread across the note instead of up
   to 12, and their tags are voted: a tag proposed by more parts ranks
