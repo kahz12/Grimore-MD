@@ -46,7 +46,7 @@ sus cachés normales. Un timeout no garantiza cancelar un modelo remoto.
 
 Para retirar: desconecta, deshabilita y guarda tus ajustes antes de quitar
 manualmente la carpeta. No hay cambios de notas que restaurar por este plugin.
-Las pruebas de aceptación y el piloto de dos semanas siguen pendientes.
+Las pruebas de aceptación siguen pendientes.
 """
 
 

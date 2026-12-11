@@ -59,11 +59,10 @@ jobs:
       - name: Install package + test deps
         run: |
           python -m pip install --upgrade pip
-          # starlette + httpx let the HTTP API tests run (they import-skip
-          # without them). The vec (sqlite-vec), reranker (torch), ocr, and
+          # The vec (sqlite-vec), reranker (torch), ocr, and
           # e2e (live Ollama) suites need native libs or external services,
           # so they stay opt-in and auto-skip here.
-          pip install -e ".[serve]" pytest pytest-mock pytest-cov httpx
+          pip install -e . pytest pytest-mock pytest-cov
       - name: Run tests
         # Coverage is report-only (config in [tool.coverage.*]); the summary
         # lands in the job log so drift is visible per-PR without gating.

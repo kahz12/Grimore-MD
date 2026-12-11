@@ -87,11 +87,6 @@ vec = ["sqlite-vec>=0.1.0"]
 # pulls in torch, which is a heavy wheel; Termux/ARM users may want to
 # stay on the default "llm" engine.
 reranker = ["sentence-transformers>=2.7"]
-# Local HTTP API + minimal web UI. Off by default so a
-# fresh install doesn't pull in starlette/uvicorn for users who only
-# need the CLI and shell. ``grimore serve`` checks for this extra at
-# launch and prints the install command if missing.
-serve = ["starlette>=0.37,<2", "uvicorn>=0.27"]
 [project.scripts]
 grimore = "grimore.cli:app"
 
@@ -100,7 +95,6 @@ include = ["grimore*"]
 
 [tool.setuptools.package-data]
 "grimore.cognition" = ["prompts/*.txt"]
-"grimore.api" = ["static/*.js", "static/*.css", "static/fonts/*", "templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -108,7 +102,6 @@ markers = [
     "e2e: end-to-end test that calls a real Ollama server (auto-skips when none is reachable; opt out with -m 'not e2e').",
     "vec: requires the sqlite-vec extension (auto-skips when unavailable).",
     "reranker: requires sentence-transformers (auto-skips when unavailable).",
-    "serve: requires starlette + uvicorn (auto-skips when unavailable).",
 ]
 
 [tool.coverage.run]

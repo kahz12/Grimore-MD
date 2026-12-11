@@ -77,14 +77,9 @@ class TestStopClearsThePidFile:
 
 
 class TestVersionIsSingleSourced:
-    """The API and MCP both report a version to clients. It must be the
+    """The MCP server reports a version to clients. It must be the
     package's own, never a restated literal that can drift from the release.
     """
-
-    def test_api_matches_the_package(self):
-        from grimore import __version__
-        from grimore.api.app import _API_VERSION
-        assert _API_VERSION == __version__
 
     def test_mcp_matches_the_package(self):
         from grimore import __version__
@@ -95,7 +90,7 @@ class TestVersionIsSingleSourced:
         """Versioned modules must derive their value from the package constant."""
         import pathlib
         import re
-        for mod in ("grimore/api/app.py", "grimore/mcp_server.py"):
+        for mod in ("grimore/mcp_server.py",):
             src = pathlib.Path(mod).read_text()
             for line in src.splitlines():
                 if re.search(r'(_API_VERSION|"version")\s*[:=]\s*"\d+\.\d+', line):

@@ -59,6 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `grimore.collaboration`, the preparatory permission kernel. Nothing
   imported it and no surface used it.
+- `grimore serve`, the HTTP API and the browser UI, with the `serve` extra
+  (Starlette, uvicorn). The Obsidian plugin talks to `grimore mcp` over
+  stdio, so MCP is now the only interface besides the CLI and the shell.
+- `grimore pilot` and the Obsidian pilot measurement helper. The study never
+  ran with outside participants.
 
 ### Fixed
 - `grimore daemon` could hang for good on SIGTERM or Ctrl-C, ignoring further

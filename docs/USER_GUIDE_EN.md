@@ -27,7 +27,6 @@
    - [`prune`](#prune)
    - [`status`](#status)
    - [`preflight`](#preflight)
-   - [`pilot`](#pilot)
    - [`daemon`](#daemon)
    - [`maintenance run`](#maintenance-run)
    - [`migrate-embeddings`](#migrate-embeddings)
@@ -37,7 +36,6 @@
    - [`distill`](#distill)
    - [`graph export`](#graph-export)
    - [`mcp`](#mcp)
-   - [`serve`](#serve)
 7. [The interactive shell — `grimore shell`](#7-the-interactive-shell--grimore-shell)
    - [Composing input](#composing-input)
    - [Slash commands](#slash-commands)
@@ -53,7 +51,7 @@
 8. [Taxonomy: `taxonomy.yml`](#8-taxonomy-taxonomyyml)
 9. [Frontmatter conventions](#9-frontmatter-conventions)
 10. [Privacy & safety](#10-privacy--safety)
-11. [Integrations — MCP, HTTP API, OpenAI-compatible backends](#11-integrations--mcp-http-api-openai-compatible-backends)
+11. [Integrations — MCP, OpenAI-compatible backends](#11-integrations--mcp-openai-compatible-backends)
 12. [Working with bigger models](#12-working-with-bigger-models)
 13. [Troubleshooting](#13-troubleshooting)
 14. [Glossary](#14-glossary)
@@ -727,26 +725,6 @@ Validates config, Ollama connectivity (with model-presence checks), and
 vault access. By default it requires a git repo iff `output.auto_commit`
 is true — override with the flag.
 
-### `pilot`
-
-```bash
-grimore pilot init pilot-data/study.yaml --participants 5 --study-id pilot-2026-a
-grimore pilot check pilot-data/study.yaml
-grimore pilot observe pilot-data/study.yaml P01 configuration \
-  --outcome completed --assistance none
-grimore pilot restore-backup pilot-data/study.yaml
-```
-
-`init` creates a non-overwriting local intake worksheet for the two-week pilot:
-pseudonymous identifiers, consent, and exactly three real tasks with agreed
-success criteria and the participant's usual method. `check` rejects incomplete
-intake, changed decision thresholds, or fields that violate the no-identifiers,
-no-document-content, no-questions/answers policy. `observe` records configuration,
-first answer, source checking, and document review in order while storing only
-the outcome, time, and assistance level. Every update leaves a private copy that
-`restore-backup` can swap back. It sends no telemetry and does not open the
-vault.
-
 ### `daemon`
 
 ```bash
@@ -886,10 +864,6 @@ notes/passages, effective limits, and citation consistency.
 > default. The shell's `/distill` mirrors that, but adds an interactive
 > "y/N" approval before any write (see §7).
 
-The browser UI also offers a preview-only **Topic synthesis** workflow. It
-shows the draft, each exact source passage, and incomplete-coverage warnings
-without writing a file.
-
 ### `graph export`
 
 ```bash
@@ -934,94 +908,6 @@ a destructive op by accident.
 
 See [`docs/mcp-setup.md`](mcp-setup.md) for copy-pasteable client
 configs and the working-directory caveat.
-
-### `serve`
-
-```bash
-grimore serve [-H HOST] [-P PORT] [--allow-lan] [--api-token TOKEN]
-              [--strict-token] [--cors-origin ORIGIN]
-```
-
-Boots a read-first HTTP API with token-protected, scoped writes and a
-minimal vanilla-JS browser UI on
-`http://127.0.0.1:8000`. Routes:
-
-Unlike `scan` and `ask`, `serve` stays up in recovery mode when preflight finds
-a missing folder, model, or model service. The setup panel remains available to
-explain and correct the problem; questions and indexing still fail closed until
-their own prerequisites pass.
-
-| Method · Path | Description |
-|---|---|
-| `GET /api/health` | Version + preflight summary. |
-| `GET /api/setup` | Read-only first-run validation: active folder, available chat/embedding models, scan effects, and remediation checks. |
-| `POST /api/setup/apply` | Token-protected, explicitly confirmed update of only the vault path and selected chat/embedding models. |
-| `GET /api/indexing` | Read-only live CLI/watcher progress, per-file outcomes, counters, and recovery actions. |
-| `POST /api/indexing/start` | Token-protected start of one `preview` or confirmed `apply` scan against the already loaded vault. |
-| `GET /api/changes` | Bounded history of document files created or updated by applied operations, including restore availability. |
-| `POST /api/changes/{change_id}/restore` | Token-protected, confirmed restore of pre-change copies; refuses later edits and requires reindexing afterwards. |
-| `POST /api/syntheses/preview` | Read-only synthesis draft by tag or category. Returns the body, inspectable sources, coverage, and warnings; it never writes the proposed file. |
-| `GET /api/review-inbox` | Read-only review candidates combining open contradictions, exact/near duplicates, and documents whose review window has elapsed, including inspectable passages and explicit analysis coverage. |
-| `POST /api/review-inbox/{candidate_id}/decision` | Token-protected `confirm`, `dismiss`, or bounded `postpone` decision. It updates review state and its audit log, never the source document. |
-| `POST /api/notes/{note_id}/classification` | Token-protected category and tag correction. It updates the index, preserves the human choice across later scans, and does not immediately rewrite the source document. |
-| `GET /api/filter-options` | Indexed category/tag choices and configured document formats for the web scope controls. |
-| `POST /api/ask` | `{question, top_k?, stream?, history?, category?, tags?, formats?}`. Returns `answer_status`, `model_execution`, `sources`, and `source_details` with passage, locator, version state, and indexed PDF extraction coverage; SSE streaming when `stream: true`. |
-| `POST /api/search` | `{query, top_k?, history?, category?, tags?, formats?}` → history-aware hybrid hits with snippets. The filter keys narrow which notes are searched; a malformed one is a 400 rather than a silently unfiltered search. |
-| `GET /api/notes/{id}` | Note metadata + on-disk body, page/section offsets, and a provenance-bearing publication/modification/indexing/verification timeline. |
-| `GET /api/categories` | Vault-wide counts. |
-| `GET /` | The web UI. |
-
-`category`, `tags`, and `formats` have identical narrowing semantics for
-`/api/ask` and `/api/search`, including streamed answers. Multiple tags are an
-AND; multiple formats are an OR; category includes descendants. A requested
-scope with no matching notes stays empty and is never widened to the vault.
-Responses expose this as `retrieval_scope.status = "no_matches"` and skip
-embedding, retrieval, and model generation entirely.
-
-The web UI keeps the latest three completed turns in tab memory and sends them
-to both routes so follow-up answers and related passages resolve the same
-references. **New conversation** clears this in-memory context and current
-results without changing the active filters or anything on disk.
-
-Clicking a citation opens the exact indexed passage, its page/section locator,
-and its current/modified/missing verification state. Current documents show the
-passage highlighted in context and expose page/section navigation; other states
-retain the indexed evidence with an explicit warning.
-
-The language selector in the header switches the complete interface between
-English and Spanish and remembers the choice in that browser. Interactive
-catalogue entries, related passages, marginal notes, citations, and cited-source
-links are keyboard reachable and activate with **Enter** or **Space**.
-**Ctrl/Cmd + Enter** submits a question. Source drawers keep keyboard focus inside while
-open, close with **Escape**, and return focus to the control that opened them.
-Validation, network, search, and answer failures appear next to the question as
-an announced, focusable error instead of failing silently.
-
-Security gates baked into the CLI (not just docs):
-
-- Bind to loopback by default. Setting `--host 0.0.0.0` (or any
-  non-loopback address) requires both `--allow-lan` and `--api-token`.
-- `--api-token` (also read from `GRIMORE_API_TOKEN` — prefer the env
-  var; a token typed on the command line is visible to other local users
-  via `ps`) is checked on **every** `/api/*` request from a non-loopback
-  client, GET included. The comparison is constant-time, and repeated
-  failures from one address are throttled (HTTP 429) to bound online
-  brute force.
-- Loopback clients skip the token for read operations so the local browser UI
-  works without threading credentials into every fetch. Scoped write routes
-  always require it, including from loopback; the UI keeps an entered token in
-  tab memory only. On Android/Termux the read exemption is weaker than it
-  looks — *any app on the device* can reach
-  localhost ports — so pass `--strict-token` there to require the token
-  from loopback clients too. In strict mode, enter the token in the UI or
-  drive the API with explicit `Authorization: Bearer` headers.
-- CORS is off by default. `--cors-origin <origin>` adds exactly one
-  origin (no wildcards).
-
-The `serve` extra ships only `starlette` + `uvicorn` so the install
-stays Termux-safe (no pydantic-core wheel needed on ARM).
-
----
 
 ## 7. The interactive shell — `grimore shell`
 
@@ -1349,7 +1235,7 @@ work, but you'll know).
 **Prompt-injection hardening.** Role markers (`### System:` and similar)
 and chat-template tokens are neutralised before reaching the LLM — applied
 both to retrieved note content and to any conversation history a client
-passes in (the HTTP API's `history` field), so neither can smuggle
+passes in (such as the shell's previous turns), so neither can smuggle
 instructions past the model.
 
 **Hardened document parsing.** EPUB/DOCX/ODT files are XML under the hood;
@@ -1377,9 +1263,9 @@ exfiltrate a file outside the vault, even via symlink.
 
 ---
 
-## 11. Integrations — MCP, HTTP API, OpenAI-compatible backends
+## 11. Integrations — MCP, OpenAI-compatible backends
 
-Three surfaces let Grimore be used outside the terminal.
+Two surfaces let Grimore be used outside the terminal.
 
 ### MCP server
 
@@ -1401,61 +1287,6 @@ what Grimore sends to its chat and embedding services.
 Copy-pasteable client configs and the working-directory caveat (the
 server reads `grimore.toml` from `cwd`, which an MCP client launches
 from elsewhere) are in [`docs/mcp-setup.md`](mcp-setup.md).
-
-### HTTP API + web UI
-
-`grimore serve` boots a Starlette ASGI server on `127.0.0.1:8000` with
-a minimal vanilla-JS UI. Loopback-only by default; non-loopback binds
-require both `--allow-lan` and `--api-token`.
-
-```bash
-# Loopback only — open in your browser
-grimore serve
-
-# Expose on the LAN with a bearer token. The env var keeps the token
-# out of `ps` output — `serve` warns if it sees one in the arguments.
-GRIMORE_API_TOKEN="$(openssl rand -hex 32)" \
-  grimore serve --host 0.0.0.0 --port 8000 --allow-lan
-```
-
-Streaming answers use Server-Sent Events on `POST /api/ask` when the
-body has `stream: true`. CORS is off by default; pass
-`--cors-origin <origin>` to enable exactly one origin.
-
-The bundled UI has no remote font or script dependency. Its health indicator
-shows model execution as `local`, `mixed`, or `remote`; `grimore status`,
-`GET /api/health`, and answer payloads expose the same split between chat and
-embeddings. Reading this mode does not resolve DNS or open a connection.
-
-The **Setup** button opens a first-run assistant. It validates the
-folder already loaded by the server, lists models reported by the chat and
-embedding services, explains preview-versus-applied scan effects, and produces
-TOML values to copy. When `serve` has an API token, the same panel can atomically
-persist only those three setup fields after bearer authentication. The indexing
-ledger can start a preview or a separately confirmed applied scan, always for
-the vault fixed when the server started and never concurrently. Saving changed
-configuration requires a restart before indexing.
-
-When a token is set it gates **every** `/api/*` route — GET included, not
-just the LLM POSTs — for any non-loopback caller; loopback read operations stay
-open so the local browser UI works without a token. Scoped write routes always
-require the bearer. The peer is read from the
-connection itself, so a forged `X-Forwarded-For` can't bypass the check, the
-token is compared in constant time, and repeated failures from one address
-are throttled (HTTP 429) to bound online brute force. A `top_k` in the
-request body is clamped to a sane ceiling (and a non-numeric value is
-rejected with `400`) rather than amplifying retrieval work.
-
-On Android/Termux, treat the loopback exemption with suspicion: Android
-does not firewall localhost between apps, so *any app on the device* can
-reach a listening `127.0.0.1` port. Pass `--strict-token` there to require
-the bearer token from loopback clients too; enter it in the UI or use explicit
-`Authorization: Bearer` headers.
-
-The `serve` extra is required: `pip install 'grimore[serve]'`. On
-Linux/Windows that pulls FastAPI as the upgrade path; the shipped
-implementation uses only Starlette + uvicorn so a Termux install
-stays viable (pydantic-core has no prebuilt wheel for Termux/ARM).
 
 ### OpenAI-compatible LLM backends
 
