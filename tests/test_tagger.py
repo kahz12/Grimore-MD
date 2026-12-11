@@ -161,10 +161,39 @@ class TestLongNoteTagging:
 
         analysis = result["section_analysis"]
         assert analysis["total_parts"] == 20
-        assert analysis["analyzed_parts"] == 12
-        assert analysis["unanalyzed_parts"] == 8
+        assert analysis["analyzed_parts"] == 4
+        assert analysis["unanalyzed_parts"] == 16
         assert analysis["sources"][0]["page"] == 1
         assert analysis["sources"][-1]["page"] == 20
+
+    def test_tags_are_voted_across_parts_and_capped(self):
+        class VotingRouter:
+            def __init__(self):
+                self.calls = 0
+
+            def complete(self, prompt, system_prompt=""):
+                if prompt.startswith("Combine the section summaries"):
+                    return {"summary": "Frogs", "sources": ["s1"]}
+                self.calls += 1
+                # "frogs" in every part, "amphibians" in two, one-off details
+                # in each part (five per part, so the details alone exceed the cap).
+                per_part = [f"detail-{self.calls}-{i}" for i in range(5)]
+                shared = ["amphibians"] if self.calls in (2, 4) else []
+                return {"tags": per_part + shared + ["frogs"],
+                        "summary": f"Part {self.calls}", "category": "Science"}
+
+        router = VotingRouter()
+        tagger = Tagger(None, router, VaultTaxonomy())
+        note = SimpleNamespace(sections=[
+            ExtractedSection(f"section {index} " * 300, page=index + 1)
+            for index in range(6)
+        ])
+
+        result = tagger.tag_long_note(note, "section " * 6000)
+
+        assert router.calls == 4
+        assert result["tags"][:2] == ["frogs", "amphibians"]
+        assert len(result["tags"]) == 8
 
     def test_markdown_headings_and_prompt_sanitization(self):
         router = _TagRouter()

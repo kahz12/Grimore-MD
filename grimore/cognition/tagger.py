@@ -24,9 +24,12 @@ logger = get_logger(__name__)
 
 _TAG_MAX_LEN = 64
 _SUMMARY_MAX = 300
-_TAG_LIMIT = 16
+# Matches the prompt's own "3-8 items is ideal".
+_TAG_LIMIT = 8
 _TAGGER_INPUT_MAX = 4000
-_LONG_NOTE_MAX_PARTS = 12
+# Spread across the note (start, middle, end). Tags and a category do not
+# need every section, and each part is one model call.
+_LONG_NOTE_MAX_PARTS = 4
 _MARKDOWN_HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
 # Function words that identify Spanish or English prose. With an English
@@ -255,7 +258,10 @@ class Tagger:
                 total_parts=len(parts), analyzed_parts=count,
             )
         evidence: list[dict] = []
-        tags: list[str] = []
+        # Tags are voted across parts: one that several parts propose is the
+        # note's subject; one that a single part proposes is usually a detail.
+        tag_votes: Counter = Counter()
+        tag_first_seen: dict[str, int] = {}
         categories: list[str] = []
         for index in indices:
             part = parts[index]
@@ -275,7 +281,9 @@ class Tagger:
                 "tags": result["tags"],
             })
             if successful:
-                tags.extend(result["tags"])
+                for tag in self.vault_tax.tags.reconcile(result["tags"]):
+                    tag_votes[tag] += 1
+                    tag_first_seen.setdefault(tag, len(tag_first_seen))
                 if result["category"]:
                     categories.append(result["category"])
 
@@ -313,7 +321,7 @@ class Tagger:
 
         category = Counter(categories).most_common(1)[0][0] if categories else ""
         return {
-            "tags": self.vault_tax.tags.reconcile(tags)[:_TAG_LIMIT],
+            "tags": sorted(tag_votes, key=lambda tag: (-tag_votes[tag], tag_first_seen[tag]))[:_TAG_LIMIT],
             "summary": summary,
             "category": category,
             "section_analysis": {

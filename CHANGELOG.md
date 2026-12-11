@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Long notes are tagged from 4 parts spread across the note instead of up
+  to 12, and their tags are voted: a tag proposed by more parts ranks
+  higher. Notes keep at most 8 tags, the range the tagging prompt already
+  asks for. Before, the first parts' tags filled all 16 slots, so one-off
+  details from the opening sections crowded out the note's subject. Each
+  part is one model call, so the longest notes now take at most 5 calls
+  instead of 13.
 - Markdown notes are now chunked per heading, so citations name the section:
   `[[Kotlin Fundamentals#Null Safety]]` instead of a bare title. Before, a
   Markdown note was packed into chunks that ignored its headings, which mixed
