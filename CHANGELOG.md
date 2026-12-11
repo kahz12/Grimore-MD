@@ -75,6 +75,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws the graph from the wikilinks that `grimore connect` writes.
 
 ### Fixed
+- `ask` and the shell answered Spanish questions in English: the prompt only
+  said "in the language of the question", which qwen2.5:3b ignored. The
+  answer request now names the language ("Answer in Spanish.") when the
+  question makes it clear, the same fix the tagger already uses for
+  summaries. Language detection moved to `grimore.cognition.language` and
+  counts question words, so short questions are recognised too.
 - Grimore read its own `## 🔗 Suggested Connections` section back as note
   content. Other notes' titles leaked into summaries and tags, the links
   pulled a note's embedding towards the notes it already linked to (so

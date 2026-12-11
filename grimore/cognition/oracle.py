@@ -9,6 +9,7 @@ import unicodedata
 from pathlib import Path
 from typing import Iterator
 
+from grimore.cognition.language import question_language
 from grimore.cognition.llm_router import LLMRouter
 from grimore.cognition.embedder import Embedder
 from grimore.cognition.connector import Connector
@@ -133,6 +134,17 @@ def _answer_template(template: str, *, streaming: bool = False) -> str:
     return template
 
 
+def _answer_language(question: str) -> str:
+    """Name the answer's language outright when the question makes it clear.
+
+    "In the language of the question" alone let qwen2.5:3b answer Spanish
+    questions in English, as it did for summaries before the tagger named
+    the language. Unclear questions keep the template's generic rule.
+    """
+    language = question_language(question)
+    return f" Answer in {language}." if language else ""
+
+
 def _answer_request(question: str) -> str:
     """Keep grounding instructions salient at the generation boundary.
 
@@ -148,6 +160,7 @@ def _answer_request(question: str) -> str:
         "its exact [[...]] source header label, including any #page or #section "
         "anchor. Do not cite a different passage. "
         "Keep only explicitly supported relationships. Do not omit the citations."
+        + _answer_language(question)
     )
 
 ANSWER_STATUSES = frozenset({

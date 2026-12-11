@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from grimore.cognition.language import note_language as _note_language
 from grimore.cognition.chunker import chunk_markdown
 from grimore.cognition.llm_router import LLMRouter
 from grimore.memory.taxonomy import CategoryTree, Taxonomy, VaultTaxonomy
@@ -32,33 +33,6 @@ _TAGGER_INPUT_MAX = 4000
 _LONG_NOTE_MAX_PARTS = 4
 _MARKDOWN_HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$", re.MULTILINE)
 
-# Function words that identify Spanish or English prose. With an English
-# prompt and example, summaries of Spanish notes came back in English, so
-# the tagger names the note's language; small models follow an explicit
-# language far better than "the same language as the note". Words shared
-# by both languages ("a", "no") are left out.
-_FUNCTION_WORDS = {
-    "Spanish": frozenset(
-        "el la los las de del que y en un una por para con es se su al lo como más "
-        "pero sus ya este esta entre cuando muy sin sobre también hasta hay donde "
-        "desde son fue o ni".split()),
-    "English": frozenset(
-        "the of and to in is that for it as was with be by on this are or from at "
-        "which but have an they were there been all their can has more would its "
-        "also than what when who will into".split()),
-}
-_PROSE_WORD = re.compile(r"[a-záéíóúüñ]+")
-
-
-def _note_language(text: str) -> Optional[str]:
-    """Name the note's language when its function words clearly say so."""
-    words = _PROSE_WORD.findall(text.lower())
-    counts = {name: sum(w in vocab for w in words) for name, vocab in _FUNCTION_WORDS.items()}
-    best = max(counts, key=counts.__getitem__)
-    others = sum(counts.values()) - counts[best]
-    if counts[best] < 5 or counts[best] < 2 * others:
-        return None
-    return best
 
 
 def _language_rule(language: Optional[str]) -> str:
