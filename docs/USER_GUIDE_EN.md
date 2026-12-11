@@ -533,7 +533,11 @@ updating the stored extraction profile.
 **What gets written.** When run with `--no-dry-run`:
 
 - `tags`, `summary`, `category`, `last_tagged` are written into each note's
-  YAML frontmatter,
+  YAML frontmatter. The tagger is shown the vault's 40 most-used tags (after
+  any in `taxonomy.yml`) and asked to reuse them when they fit, so tags
+  connect notes instead of labelling one each; a plural variant of a known
+  tag takes the known spelling, and a tag that only repeats the category is
+  dropped,
 - in documents over 4,000 characters, tags come from up to 4 parts spread
   across the document, ranked by how many parts propose them (at most 8); for
   non-Markdown files, the sidecar's `section_analysis` records which parts

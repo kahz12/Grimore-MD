@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   match: "¿qué hay en mis notas sobre ranas?" names a topic and still asks.
 
 ### Changed
+- Tags now reuse the vault's vocabulary. The tagger is shown the 40 most-used
+  tags (after any in `taxonomy.yml`) and asked to reuse one when the note is
+  really about it; a plural variant of a known tag (`frog`, `frogs`) takes
+  the known spelling; a tag that only repeats the category (`history` on a
+  note filed under History) is dropped; and the prompt asks for nouns, not
+  lone adjectives. One test vault had 86 distinct tags for 13 notes, nearly
+  all on a single note, so tags connected almost nothing.
 - Long notes are tagged from 4 parts spread across the note instead of up
   to 12, and their tags are voted: a tag proposed by more parts ranks
   higher. Notes keep at most 8 tags, the range the tagging prompt already

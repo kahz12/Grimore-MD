@@ -568,7 +568,12 @@ siendo prácticamente gratis incluso para una biblioteca de PDFs de 500 MB.
 **Qué se escribe.** Con `--no-dry-run`:
 
 - `tags`, `summary`, `category`, `last_tagged` se escriben en el
-  frontmatter YAML de cada nota,
+  frontmatter YAML de cada nota. El etiquetador ve las 40 etiquetas más
+  usadas de la bóveda (después de las de `taxonomy.yml`, si las hay) y se le
+  pide reutilizarlas cuando encajen, para que las etiquetas conecten notas en
+  vez de marcar una sola cada una; una variante en plural de una etiqueta
+  conocida toma la forma conocida, y una etiqueta que solo repite la
+  categoría se descarta,
 - en documentos de más de 4.000 caracteres, los tags salen de hasta 4
   tramos repartidos por el documento y se ordenan por cuántos tramos los
   proponen (máximo 8); en archivos que no son Markdown, el `section_analysis`

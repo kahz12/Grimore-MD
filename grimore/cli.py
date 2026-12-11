@@ -18,7 +18,7 @@ from grimore.cognition.embedder import Embedder
 from grimore.cognition.llm_router import LLMRouter
 from grimore.cognition.reembed import reembed_note
 from grimore.cognition.privacy import ingest_services
-from grimore.cognition.tagger import Tagger, tag_document
+from grimore.cognition.tagger import Tagger, known_tags_for, tag_document
 from grimore.ingest.extraction_profile import (
     index_profile, markdown_layout_stale, pdf_extraction_profile, pdf_retry_pending,
 )
@@ -436,7 +436,10 @@ def scan(
                     clean_content = security.sanitize_prompt(note.content)
 
                     # Generate cognitive metadata: tags, summary, category, and links.
-                    cognition_data = tag_document(note_tagger, note, clean_content)
+                    cognition_data = tag_document(
+                        note_tagger, note, clean_content,
+                        known_tags=known_tags_for(db, vault_tax),
+                    )
                     cognition_data = apply_classification_override(
                         db, str(file), cognition_data,
                     )

@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Sequence
 
 from grimore.cognition.language import note_language as _note_language
 from grimore.cognition.chunker import chunk_markdown
@@ -28,6 +28,11 @@ _SUMMARY_MAX = 300
 # Matches the prompt's own "3-8 items is ideal".
 _TAG_LIMIT = 8
 _TAGGER_INPUT_MAX = 4000
+# Tags already in the vault that the prompt offers for reuse. Without them a
+# small model invents a new tag for nearly every note (86 distinct tags for
+# 13 notes in one test vault), and a tag on a single note connects nothing.
+_KNOWN_TAGS_IN_PROMPT = 40
+
 # Spread across the note (start, middle, end). Tags and a category do not
 # need every section, and each part is one model call.
 _LONG_NOTE_MAX_PARTS = 4
@@ -92,16 +97,22 @@ def _analysis_parts(note, content: str) -> list[_AnalysisPart]:
     return parts
 
 
-def tag_document(tagger, note, clean_content: str) -> dict:
-    """Keep the legacy single-call path for short notes and test doubles."""
+def tag_document(tagger, note, clean_content: str, known_tags: Sequence[str] = ()) -> dict:
+    """Keep the legacy single-call path for short notes and test doubles.
+
+    ``known_tags`` are the vault's tags offered for reuse (see
+    :func:`known_tags_for`).
+    """
     # A scanned PDF without OCR (or another textless source) still needs
     # an indexed record and extraction diagnosis, but there is no evidence
     # for an LLM to classify or summarise.
     if not clean_content.strip():
         return {"tags": [], "summary": "", "category": ""}
-    if len(clean_content) <= _TAGGER_INPUT_MAX or not isinstance(tagger, Tagger):
+    if not isinstance(tagger, Tagger):
         return tagger.tag_note(clean_content)
-    return tagger.tag_long_note(note, clean_content)
+    if len(clean_content) <= _TAGGER_INPUT_MAX:
+        return tagger.tag_note(clean_content, known_tags=known_tags)
+    return tagger.tag_long_note(note, clean_content, known_tags=known_tags)
 
 
 def _sanitize_tag(raw, taxonomy: Taxonomy) -> str | None:
@@ -121,6 +132,52 @@ def _sanitize_summary(raw) -> str:
     cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", raw)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned[:_SUMMARY_MAX]
+
+
+def known_tags_for(db, vault_tax: Optional[VaultTaxonomy], limit: int = _KNOWN_TAGS_IN_PROMPT) -> list[str]:
+    """Tags to offer for reuse: the controlled vocabulary, then the most used.
+
+    Best effort: the list is a hint for the prompt, so a database that cannot
+    answer leaves it shorter and never stops a note from being tagged.
+    """
+    vocabulary = list(getattr(getattr(vault_tax, "tags", None), "vocabulary", None) or [])
+    try:
+        frequent = [name for name, _ in db.get_tag_frequency(limit=limit)]
+    except Exception as exc:
+        logger.debug("known_tags_unavailable", error=str(exc))
+        frequent = []
+    tags: list[str] = []
+    for tag in [*vocabulary, *frequent]:
+        if tag and tag not in tags:
+            tags.append(tag)
+    return tags[:limit]
+
+
+def _vocabulary_line(known_tags: Sequence[str]) -> str:
+    if not known_tags:
+        return ""
+    return ("Tags already used in this vault (reuse one only when the note is "
+            "really about it; otherwise write a new tag): " + ", ".join(known_tags) + "\n")
+
+
+def _prefer_known(tag: str, known: set[str]) -> str:
+    """Use the vault's spelling when only a plural ending differs."""
+    if tag in known:
+        return tag
+    variants = [tag + "s", tag + "es"]
+    if tag.endswith("es"):
+        variants.append(tag[:-2])
+    if tag.endswith("s"):
+        variants.append(tag[:-1])
+    return next((variant for variant in variants if variant in known), tag)
+
+
+def _without_category(tags: list[str], category: str) -> list[str]:
+    """Drop tags that only repeat the note's category (History → history)."""
+    if not category:
+        return tags
+    names = {Taxonomy.normalize(part) for part in category.split("/")}
+    return [tag for tag in tags if Taxonomy.normalize(tag) not in names]
 
 
 def _sanitize_category(raw, tree: CategoryTree) -> Optional[str]:
@@ -162,7 +219,12 @@ class Tagger:
         menu = _render_category_menu(self.vault_tax.categories)
         return self.system_prompt_template.replace("{categories}", menu)
 
-    def tag_note(self, content: str, language: Optional[str] = None) -> dict:
+    def tag_note(
+        self,
+        content: str,
+        language: Optional[str] = None,
+        known_tags: Sequence[str] = (),
+    ) -> dict:
         """
         Returns a dict with ``tags`` (list[str]), ``summary`` (str) and
         ``category`` (str or "" if the LLM's pick wasn't recognised).
@@ -179,7 +241,8 @@ class Tagger:
                 original=len(content),
             )
         rule = _language_rule(language or _note_language(content))
-        prompt = f"Content:\n---\n{content[:_TAGGER_INPUT_MAX]}\n---\n{rule}"
+        prompt = (f"Content:\n---\n{content[:_TAGGER_INPUT_MAX]}\n---\n"
+                  f"{_vocabulary_line(known_tags)}{rule}")
         result = self.router.complete(prompt, system_prompt=self._system_prompt())
 
         if not result or "tags" not in result:
@@ -193,8 +256,10 @@ class Tagger:
         clean_tags = [
             t for t in (_sanitize_tag(r, self.vault_tax.tags) for r in raw_tags) if t
         ]
-        clean_tags = clean_tags[:_TAG_LIMIT]
-        reconciled_tags = self.vault_tax.tags.reconcile(clean_tags)
+        known = set(known_tags)
+        reconciled_tags = self.vault_tax.tags.reconcile(
+            [_prefer_known(tag, known) for tag in clean_tags]
+        )
 
         category = _sanitize_category(result.get("category"), self.vault_tax.categories)
         if category is None:
@@ -204,12 +269,12 @@ class Tagger:
             category = ""
 
         return {
-            "tags": reconciled_tags,
+            "tags": _without_category(reconciled_tags, category)[:_TAG_LIMIT],
             "summary": _sanitize_summary(result.get("summary", "")),
             "category": category,
         }
 
-    def tag_long_note(self, note, content: str) -> dict:
+    def tag_long_note(self, note, content: str, known_tags: Sequence[str] = ()) -> dict:
         """Analyze spread-out source parts and retain their provenance.
 
         The budget is intentionally bounded. When a document exceeds it, the
@@ -242,7 +307,7 @@ class Tagger:
             source_id = f"s{index + 1}"
             heading = SecurityGuard.sanitize_prompt(part.heading or "")[:160]
             context = f"Heading: {heading}\n" if heading else ""
-            result = self.tag_note(context + part.text, language=language)
+            result = self.tag_note(context + part.text, language=language, known_tags=known_tags)
             successful = bool(result["tags"] or result["summary"] or result["category"])
             evidence.append({
                 "id": source_id,
@@ -295,7 +360,9 @@ class Tagger:
 
         category = Counter(categories).most_common(1)[0][0] if categories else ""
         return {
-            "tags": sorted(tag_votes, key=lambda tag: (-tag_votes[tag], tag_first_seen[tag]))[:_TAG_LIMIT],
+            "tags": _without_category(
+                sorted(tag_votes, key=lambda tag: (-tag_votes[tag], tag_first_seen[tag])), category,
+            )[:_TAG_LIMIT],
             "summary": summary,
             "category": category,
             "section_analysis": {

@@ -32,7 +32,7 @@ from grimore.cognition.chunker import build_candidate_chunks
 from grimore.cognition.llm_router import LLMRouter
 from grimore.cognition.reembed import reembed_note
 from grimore.cognition.privacy import ingest_services
-from grimore.cognition.tagger import Tagger, tag_document
+from grimore.cognition.tagger import Tagger, known_tags_for, tag_document
 from grimore.memory.taxonomy import load_taxonomy_from_vault
 from grimore.cognition.embedder import Embedder
 from grimore.utils.notifications import Notifier
@@ -481,7 +481,11 @@ class GrimoreDaemon:
 
                 # 5. Cognition: Tagging & Summary via LLM
                 clean_content = self.security.sanitize_prompt(note.content)
-                cognition_data = tag_document(note_tagger, note, clean_content)
+                cognition_data = tag_document(
+                    note_tagger, note, clean_content,
+                    known_tags=known_tags_for(getattr(self, "db", None),
+                                              getattr(note_tagger, "vault_tax", None)),
+                )
                 cognition_data = apply_classification_override(
                     self.db, str(file_path), cognition_data,
                 )
