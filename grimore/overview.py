@@ -12,6 +12,8 @@ formats), and only for the notes the overview shows.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -50,6 +52,35 @@ class VaultOverview:
     @property
     def uncategorised(self) -> int:
         return next((c.count for c in self.categories if not c.name), 0)
+
+
+# Whole questions about the vault as a whole, after normalising (lowercase, no
+# accents, punctuation as spaces). Matching the whole question keeps
+# precision high: "que hay en mis notas sobre ranas" names a topic and still
+# goes to ask. A miss costs nothing worse than today's ask answer.
+_NOTES = r"(?:todas )?(?:mis|las) notas"
+_VAULT = r"(?:mi|el) (?:vault|boveda|obsidian)"
+_VAULT_QUESTIONS = [re.compile(rf"^{pattern}$") for pattern in (
+    rf"(?:de |sobre )?que (?:tratan|trata|van|hablan|son|contienen|cubren) {_NOTES}",
+    rf"(?:que|cuales) (?:temas|cosas) (?:hay|tengo|tratan|cubren|tocan|guardo) (?:en )?{_NOTES}",
+    rf"que (?:hay|tengo|guardo) en (?:{_NOTES}|{_VAULT})",
+    rf"de que (?:va|trata) {_VAULT}",
+    rf"(?:dame |haz |hazme )?(?:un |una )?(?:resumen|panorama|vista general) de (?:{_NOTES}|{_VAULT})",
+    rf"resume(?:me)? (?:{_NOTES}|{_VAULT})",
+    r"what (?:are|do) (?:all )?my notes (?:about|cover|contain)",
+    r"what (?:s|is) in my (?:vault|notes)",
+    r"what topics (?:are in|do) my notes(?: cover)?",
+    r"(?:give me )?(?:an |a )?(?:overview|summary) of (?:all )?my (?:notes|vault)",
+    r"summari[sz]e (?:all )?my (?:notes|vault)",
+)]
+
+
+def is_vault_question(text: str) -> bool:
+    """True for questions about the whole vault, which ``overview`` answers."""
+    folded = unicodedata.normalize("NFKD", text.lower())
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
+    words = " ".join(re.sub(r"[^a-z0-9]+", " ", folded).split())
+    return any(pattern.match(words) for pattern in _VAULT_QUESTIONS)
 
 
 def _summary(path: Optional[str]) -> str:

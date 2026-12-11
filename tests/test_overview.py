@@ -158,3 +158,106 @@ def test_the_shell_documents_overview(vault):
     shell = GrimoreShell(Session(_config(tmp_path)))
 
     assert shell._help_text["overview"].startswith("/overview")
+
+
+# ── Questions about the whole vault reach the overview ──────────────────
+
+from grimore.overview import is_vault_question  # noqa: E402
+from tests.test_cli import _make_export_config, _patch_ask_dependencies  # noqa: E402
+
+
+@pytest.mark.parametrize("question", [
+    "De que tratan mis notas?",
+    "¿De qué tratan mis notas?",
+    "¿Qué hay en mi bóveda?",
+    "Dame un resumen de mis notas",
+    "resúmeme mis notas",
+    "¿Qué temas hay en mis notas?",
+    "What are my notes about?",
+    "What's in my vault?",
+    "Give me an overview of my notes",
+])
+def test_vault_questions_are_recognised(question):
+    assert is_vault_question(question)
+
+
+@pytest.mark.parametrize("question", [
+    "¿Qué hay en mis notas sobre ranas?",
+    "¿Qué dicen mis notas sobre Sócrates?",
+    "What do my notes say about frogs?",
+    "¿De qué trata la nota de Roma?",
+    "¿Qué es el limes?",
+])
+def test_questions_with_a_topic_stay_with_ask(question):
+    assert not is_vault_question(question)
+
+
+def _shell(tmp_path, monkeypatch):
+    shell = GrimoreShell(Session(_config(tmp_path)))
+    calls = {"ask": [], "overview": 0}
+    monkeypatch.setattr(shell, "_ask", lambda question, **_kw: calls["ask"].append(question))
+
+    def fake_overview(**_kw):
+        calls["overview"] += 1
+    monkeypatch.setattr("grimore.cli.overview", fake_overview)
+    return shell, calls
+
+
+def test_the_shell_answers_vault_questions_with_the_overview(vault, monkeypatch):
+    tmp_path, _ = vault
+    shell, calls = _shell(tmp_path, monkeypatch)
+
+    shell.dispatch("¿De qué tratan mis notas?")
+
+    assert calls == {"ask": [], "overview": 1}
+
+
+def test_the_shell_still_asks_topic_questions(vault, monkeypatch):
+    tmp_path, _ = vault
+    shell, calls = _shell(tmp_path, monkeypatch)
+
+    shell.dispatch("¿Qué hay en mis notas sobre ranas?")
+
+    assert calls["ask"] == ["¿Qué hay en mis notas sobre ranas?"]
+    assert calls["overview"] == 0
+
+
+def test_an_apostrophe_does_not_stop_a_question(vault, monkeypatch):
+    tmp_path, _ = vault
+    shell, calls = _shell(tmp_path, monkeypatch)
+
+    shell.dispatch("what's the limes?")
+
+    assert calls["ask"] == ["what's the limes?"]
+
+
+def test_an_unbalanced_quote_in_a_command_is_still_an_error(vault, monkeypatch, capsys):
+    tmp_path, _ = vault
+    shell, calls = _shell(tmp_path, monkeypatch)
+
+    shell.dispatch('tags "oops')
+
+    assert "Parse error" in capsys.readouterr().out
+    assert calls["ask"] == []
+
+
+def test_cli_ask_points_vault_questions_to_overview(tmp_path, monkeypatch):
+    _patch_ask_dependencies(monkeypatch, _make_export_config(tmp_path))
+
+    vault_question = CliRunner().invoke(app, ["ask", "What are my notes about?"])
+    topic_question = CliRunner().invoke(app, ["ask", "What is the limes?"])
+
+    assert vault_question.exit_code == 0, vault_question.output
+    assert "grimore overview" in vault_question.output
+    assert "grimore overview" not in topic_question.output
+
+
+def test_one_uncategorised_note_reads_naturally(vault, monkeypatch):
+    tmp_path, db = vault
+    note_id = db.get_note_id_by_path(str(tmp_path / "vault" / "report.pdf"))
+    db.set_note_category(note_id, "Science")
+    monkeypatch.setattr("grimore.cli.load_config", lambda: _config(tmp_path))
+
+    result = CliRunner().invoke(app, ["overview"])
+
+    assert "1 note has no category" in result.output

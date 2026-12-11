@@ -702,7 +702,9 @@ the one-line summary Grimore wrote for them.
 
 Use it for questions about all your notes ("what are my notes about?").
 `ask` cannot answer those: it sees only the few passages closest to the
-question. Summaries are read from each note's frontmatter, or its sidecar for
+question. In the shell, such a question shows the overview on its own; only
+whole questions match, so "what do my notes say about frogs?" still asks.
+Summaries are read from each note's frontmatter, or its sidecar for
 non-Markdown files, so a vault scanned only in dry-run shows none.
 
 ### `dedupe`

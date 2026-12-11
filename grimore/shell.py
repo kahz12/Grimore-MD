@@ -184,8 +184,12 @@ class GrimoreShell:
         try:
             argv = shlex.split(line)
         except ValueError as e:
-            console.print(Text(f"Parse error: {e}", style="grimore.danger"))
-            return
+            # Unbalanced quotes are normal in prose ("what's in my vault?"):
+            # only a line that starts with a word command is an error.
+            if line.split()[0] in self.commands:
+                console.print(Text(f"Parse error: {e}", style="grimore.danger"))
+                return
+            argv = line.split()
         if not argv:
             return
         cmd, *rest = argv
@@ -271,6 +275,16 @@ class GrimoreShell:
                 "Type a question — @mentions on their own aren't asked.",
                 style="grimore.muted",
             ))
+            return
+        from grimore.overview import is_vault_question
+        if not attachments and is_vault_question(cleaned):
+            # ask would answer from the five closest passages; the overview
+            # answers from every note, instantly and without the model.
+            console.print(Text(
+                "  A question about the whole vault: showing the overview.",
+                style="grimore.muted",
+            ))
+            self._run_handler(self._cmd_overview, [], cmd_name="overview")
             return
         self.session.staged_attachments = attachments
         self._run_handler(

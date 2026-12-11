@@ -126,7 +126,8 @@ grimore overview          # categories, most-used tags, each note's summary
 grimore overview -n 0     # counts only
 ```
 
-In the shell it is `/overview`.
+In the shell it is `/overview`, and the shell shows it on its own when you
+ask "what are my notes about?" or "¿de qué tratan mis notas?".
 
 ## Beyond the terminal
 

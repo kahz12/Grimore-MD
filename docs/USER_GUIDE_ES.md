@@ -744,9 +744,11 @@ por título con el resumen de una línea que Grimore escribió para ellas.
 
 Úsalo para preguntas sobre todas tus notas ("¿de qué tratan mis notas?").
 `ask` no puede responderlas: solo ve los pocos pasajes más cercanos a la
-pregunta. Los resúmenes se leen del frontmatter de cada nota, o de su sidecar
-en archivos que no son Markdown, así que una bóveda escaneada solo en
-dry-run no muestra ninguno.
+pregunta. En el shell, una pregunta así muestra el overview por sí sola; solo
+cuentan las preguntas completas, así que "¿qué hay en mis notas sobre ranas?"
+sigue yendo a `ask`. Los resúmenes se leen del frontmatter de cada nota, o de
+su sidecar en archivos que no son Markdown, así que una bóveda escaneada solo
+en dry-run no muestra ninguno.
 
 ### `dedupe`
 

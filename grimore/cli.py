@@ -840,6 +840,13 @@ def ask(
     _do_ask(session, question, top_k=top_k, export=export,
             filter_note_ids=filter_note_ids)
 
+    from grimore.overview import is_vault_question
+    if is_vault_question(question):
+        ui.tip(
+            "That is a question about the whole vault, and ask only sees a few "
+            "passages. [cyan]grimore overview[/] answers it from every note."
+        )
+
 
 @app.command(rich_help_panel="Knowledge ops")
 def eval(
@@ -1081,8 +1088,9 @@ def overview(
 
     console.print()
     if view.uncategorised:
+        notes = "1 note has" if view.uncategorised == 1 else f"{view.uncategorised} notes have"
         ui.tip(
-            f"{view.uncategorised} notes have no category. Add the ones your vault needs "
+            f"{notes} no category. Add the ones your vault needs "
             "with [cyan]grimore category add <path>[/]; notes get them when next tagged."
         )
 

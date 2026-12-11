@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the most-used tags, and each category's first notes with their summaries.
   `ask` cannot answer "what are my notes about?": it only sees the few
   passages closest to the question.
+- The shell answers questions about the whole vault ("¿de qué tratan mis
+  notas?", "what's in my vault?") with the overview instead of the Oracle,
+  and `grimore ask` points them to `grimore overview`. Only whole questions
+  match: "¿qué hay en mis notas sobre ranas?" names a topic and still asks.
 
 ### Changed
 - Long notes are tagged from 4 parts spread across the note instead of up
@@ -82,6 +86,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws the graph from the wikilinks that `grimore connect` writes.
 
 ### Fixed
+- The shell rejected questions with an apostrophe ("what's in my vault?")
+  as a parse error. Unbalanced quotes are now an error only on a line that
+  starts with a command; anything else is asked.
 - `ask` and the shell answered Spanish questions in English: the prompt only
   said "in the language of the question", which qwen2.5:3b ignored. The
   answer request now names the language ("Answer in Spanish.") when the
