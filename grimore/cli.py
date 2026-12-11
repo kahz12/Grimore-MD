@@ -40,7 +40,6 @@ from grimore.operations import (
     _do_dedupe,
     _do_distill,
     _do_eval,
-    _do_graph_export,
     _do_migrate_embeddings,
     _do_mirror_dismiss,
     _do_mirror_list,
@@ -1749,51 +1748,6 @@ def mirror_resolve_cmd(
     ui.command_header("mirror resolve", str(contradiction_id))
     try:
         _do_mirror_resolve(session, contradiction_id)
-    finally:
-        session.close()
-
-
-graph_app = typer.Typer(
-    help="🕸️  Export the vault's note graph (wikilinks + suggestions + contradictions).",
-    rich_markup_mode="rich",
-    no_args_is_help=True,
-)
-app.add_typer(graph_app, name="graph", rich_help_panel="Knowledge ops")
-
-
-@graph_app.command("export")
-def graph_export_cmd(
-    output: Path = typer.Argument(..., help="Where to write the export."),
-    fmt: str = typer.Option(
-        "json", "--format", "-f",
-        help="Output format: json | dot | obsidian-canvas.",
-    ),
-    suggested: bool = typer.Option(
-        True, "--suggested/--no-suggested",
-        help="Include Connector-suggested edges (slower; requires embeddings).",
-    ),
-    suggested_top: int = typer.Option(
-        3, "--suggested-top",
-        help="Top-K semantic neighbours per note when --suggested is on.",
-    ),
-    suggested_threshold: float = typer.Option(
-        0.7, "--suggested-threshold",
-        help="Drop suggested edges with cosine below this score.",
-    ),
-):
-    """🕸️ Write the vault's note graph in the chosen format."""
-    setup_logger()
-    config = load_config()
-    session = Session(config)
-    try:
-        _do_graph_export(
-            session,
-            output=output,
-            fmt=fmt,
-            include_suggested=suggested,
-            suggested_top=suggested_top,
-            suggested_threshold=suggested_threshold,
-        )
     finally:
         session.close()
 

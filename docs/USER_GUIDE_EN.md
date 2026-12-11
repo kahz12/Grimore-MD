@@ -34,7 +34,6 @@
    - [`chronicler`](#chronicler)
    - [`mirror`](#mirror)
    - [`distill`](#distill)
-   - [`graph export`](#graph-export)
    - [`mcp`](#mcp)
 7. [The interactive shell — `grimore shell`](#7-the-interactive-shell--grimore-shell)
    - [Composing input](#composing-input)
@@ -863,35 +862,6 @@ notes/passages, effective limits, and citation consistency.
 > **Note:** Unlike `scan`/`connect`/`prune`, the CLI's `distill` writes by
 > default. The shell's `/distill` mirrors that, but adds an interactive
 > "y/N" approval before any write (see §7).
-
-### `graph export`
-
-```bash
-grimore graph export <output> [-f json|dot|obsidian-canvas]
-                              [--suggested/--no-suggested]
-                              [--suggested-top N]
-                              [--suggested-threshold X]
-```
-
-Crawls the vault's link graph and writes it in the chosen format.
-Three edge kinds are produced:
-
-| Kind | Source |
-|---|---|
-| `wikilink` | Explicit `[[Title]]` references in Markdown bodies. |
-| `suggested` | Top-N cosine neighbours per note (mean-pooled chunk vectors). Filtered by `--suggested-threshold` (default 0.7). |
-| `contradicts` | Open or resolved contradiction pairs from the **Black Mirror**, lifted to the note level. Dismissed pairs are excluded. |
-
-Formats:
-
-- **`json`** — `{version, nodes, edges}`. Stable schema, easy to feed
-  into other tools.
-- **`dot`** — Graphviz source. Render with `dot -Tsvg vault.dot -o vault.svg`.
-- **`obsidian-canvas`** — drops the graph into a `.canvas` file that
-  Obsidian opens directly, with nodes grouped by category on a grid.
-
-The semantic-neighbour pass is the slow part — pass `--no-suggested`
-for a quick survey based on wikilinks + contradictions alone.
 
 ### `mcp`
 

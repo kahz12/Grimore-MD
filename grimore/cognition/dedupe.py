@@ -70,7 +70,7 @@ def find_exact_duplicates(db) -> list[ExactGroup]:
 def _note_mean_vectors(db) -> dict[int, list[float]]:
     """Mean-pooled, unit-normalized vector per note.
 
-    Same trick as ``graph._suggested_edges`` but batched into one query.
+    Batched into one query.
     Notes with ragged chunk dims (model swapped without a re-scan) are
     skipped rather than aborting the whole report.
     """

@@ -64,6 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stdio, so MCP is now the only interface besides the CLI and the shell.
 - `grimore pilot` and the Obsidian pilot measurement helper. The study never
   ran with outside participants.
+- `grimore graph export` (JSON, DOT and Obsidian Canvas). Obsidian already
+  draws the graph from the wikilinks that `grimore connect` writes.
 
 ### Fixed
 - `grimore daemon` could hang for good on SIGTERM or Ctrl-C, ignoring further

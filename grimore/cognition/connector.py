@@ -340,8 +340,7 @@ class Connector:
         ``with_text=False`` returns ``""`` for every ``text`` and skips the
         lookup that fills it. Chunk text is not part of the scoring matrix, so
         fetching it costs one query per call — which the callers that only
-        read ``note_id`` and ``score`` (``connect``, the graph's suggested
-        edges) would otherwise pay once per note across the whole vault.
+        read ``note_id`` and ``score`` (``connect``) would otherwise pay once per note across the whole vault.
         """
         if top_k <= 0:
             return []

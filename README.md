@@ -122,7 +122,6 @@ narrowing is available on `POST /api/search` as `category` / `tags` / `formats`.
 | :--- | :--- |
 | `grimore mcp` | Read-only stdio MCP: answers, search, indexed passages and review candidates. [Setup](docs/mcp-setup.md). |
 | Obsidian plugin | Local desktop panel for search, indexed sources and read-only review. [Local ZIP 0.1.1](output/obsidian-0.1.1/grimore-readonly-0.1.1.zip). Not installed automatically; manual acceptance pending. |
-| `grimore graph export` | Dump the vault's link graph to JSON, Graphviz DOT, or Obsidian Canvas. |
 | `--profile <name>` | Switch between named vault profiles defined as `[profiles.<name>]` in `grimore.toml`. |
 | `/thread save\|resume\|list` | Persist shell conversations as JSONL under `~/.grimore/threads` and resume them across sessions. |
 | OpenAI-compatible backend | Point Grimore at llama.cpp server, vLLM, LM Studio, OpenRouter or OpenAI by setting `[cognition].llm_backend = "openai"`. |

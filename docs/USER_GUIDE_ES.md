@@ -36,7 +36,6 @@
    - [`chronicler`](#chronicler)
    - [`mirror`](#mirror)
    - [`distill`](#distill)
-   - [`graph export`](#graph-export)
    - [`mcp`](#mcp)
 7. [La shell interactiva — `grimore shell`](#7-la-shell-interactiva--grimore-shell)
    - [Composición de la entrada](#composición-de-la-entrada)
@@ -936,38 +935,6 @@ coherencia de citas.
 > escribe por defecto. El `/distill` de la shell refleja ese
 > comportamiento, pero añade una confirmación interactiva "y/N" antes de
 > cualquier escritura (ver §7).
-
-### `graph export`
-
-```bash
-grimore graph export <salida> [-f json|dot|obsidian-canvas]
-                              [--suggested/--no-suggested]
-                              [--suggested-top N]
-                              [--suggested-threshold X]
-```
-
-Recorre el grafo de enlaces de la bóveda y lo escribe en el formato
-elegido. Se producen tres tipos de aristas:
-
-| Tipo | Origen |
-|---|---|
-| `wikilink` | Referencias `[[Título]]` explícitas en el cuerpo Markdown. |
-| `suggested` | Top-N vecinos por coseno por nota (vectores de chunk promediados). Filtrado por `--suggested-threshold` (defecto 0.7). |
-| `contradicts` | Pares de contradicciones abiertas o resueltas del **Black Mirror**, elevadas al nivel de nota. Las descartadas se excluyen. |
-
-Formatos:
-
-- **`json`** — `{version, nodes, edges}`. Schema estable, fácil de
-  alimentar a otras herramientas.
-- **`dot`** — código fuente Graphviz. Renderiza con
-  `dot -Tsvg vault.dot -o vault.svg`.
-- **`obsidian-canvas`** — vuelca el grafo a un `.canvas` que Obsidian
-  abre directamente, con nodos agrupados por categoría en una
-  cuadrícula.
-
-El paso de vecinos semánticos es la parte lenta — pasa
-`--no-suggested` para un sondeo rápido basado solo en wikilinks +
-contradicciones.
 
 ### `mcp`
 
