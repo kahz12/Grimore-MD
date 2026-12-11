@@ -533,6 +533,11 @@ updating the stored extraction profile.
 
 - `tags`, `summary`, `category`, `last_tagged` are written into each note's
   YAML frontmatter,
+- in documents over 4,000 characters, tags come from up to 4 parts spread
+  across the document, ranked by how many parts propose them (at most 8); for
+  non-Markdown files, the sidecar's `section_analysis` records which parts
+  were read and reports the rest as `unanalyzed_parts`. Markdown notes never
+  get that block,
 - the SQLite row is upserted,
 - per-chunk embeddings are stored under a key of `sha256(model ‖ chunk)`
   (changing embedding model invalidates the cache cleanly).

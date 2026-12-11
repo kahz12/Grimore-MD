@@ -321,3 +321,57 @@ class TestLinkInjectorSidecarMode:
             vault_root=tmp_path, dry_run=True,
         )
         assert src.read_text() == before
+
+
+# ── Diagnostics stay out of the user's Markdown ──────────────────────────
+
+
+def test_markdown_frontmatter_never_gets_diagnostics(tmp_path):
+    src = tmp_path / "note.md"
+    src.write_text(
+        "---\ntags: [old]\nmine: keep\nsection_analysis:\n  analyzed_parts: 12\n---\nBody.\n"
+    )
+    updates = {
+        "tags": ["new"], "summary": "S", "category": "History",
+        "section_analysis": {"analyzed_parts": 4},
+        "extraction": {"status": "partial", "issues": []},
+    }
+
+    FrontmatterWriter().write_metadata(
+        _note(src, fmt="md"), updates, vault_root=tmp_path, dry_run=False,
+    )
+
+    meta = frontmatter.load(src).metadata
+    assert meta["tags"] == ["new"]
+    assert meta["mine"] == "keep"
+    assert "section_analysis" not in meta
+    assert "extraction" not in meta
+
+
+def test_sidecars_keep_the_diagnostics(tmp_path):
+    src = tmp_path / "doc.txt"
+    src.write_text("Text.\n")
+
+    sidecar = FrontmatterWriter().write_metadata(
+        _note(src, fmt="txt"),
+        {"tags": ["t"], "section_analysis": {"analyzed_parts": 4}},
+        vault_root=tmp_path, dry_run=False,
+    )
+
+    assert frontmatter.load(sidecar).metadata["section_analysis"] == {"analyzed_parts": 4}
+
+
+def test_preview_shows_old_diagnostics_being_removed(tmp_path):
+    src = tmp_path / "note.md"
+    src.write_text("---\nsection_analysis:\n  analyzed_parts: 12\n---\nBody.\n")
+    note = _note(src, fmt="md")
+    note.metadata = {"section_analysis": {"analyzed_parts": 12}}
+
+    preview = FrontmatterWriter().preview_metadata(
+        note, {"tags": ["t"], "section_analysis": {"analyzed_parts": 4}},
+        vault_root=tmp_path,
+    )
+
+    fields = {field["name"]: field for field in preview["fields"]}
+    assert fields["section_analysis"]["after"] is None
+    assert fields["tags"]["after"] == ["t"]

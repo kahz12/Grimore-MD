@@ -75,6 +75,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws the graph from the wikilinks that `grimore connect` writes.
 
 ### Fixed
+- Markdown notes no longer get Grimore's diagnostics in their frontmatter.
+  `section_analysis` (dozens of lines per long note) and `extraction` now go
+  only to the sidecars of non-Markdown files; extraction coverage is also
+  kept in the index. A Markdown note that already has these keys from an
+  earlier scan loses them on its next write. The frontmatter Grimore
+  writes into your notes is now just `tags`, `summary`, `category` and
+  `last_tagged`.
 - `grimore daemon` could hang for good on SIGTERM or Ctrl-C, ignoring further
   signals until killed. The handler wrote to the event log and set the stop
   event, and both take a lock. A signal runs its handler in the main thread

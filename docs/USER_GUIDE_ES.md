@@ -568,11 +568,11 @@ siendo prácticamente gratis incluso para una biblioteca de PDFs de 500 MB.
 
 - `tags`, `summary`, `category`, `last_tagged` se escriben en el
   frontmatter YAML de cada nota,
-- en documentos de más de 4.000 caracteres, `section_analysis` conserva las
-  páginas o encabezados de los tramos consultados, sus etiquetas y resúmenes,
-  las fuentes utilizadas para el resumen global y los recuentos de cobertura;
-  se consultan hasta 12 tramos repartidos por el documento y el resto se
-  declara como `unanalyzed_parts` (no se presenta como análisis completo),
+- en documentos de más de 4.000 caracteres, los tags salen de hasta 4
+  tramos repartidos por el documento y se ordenan por cuántos tramos los
+  proponen (máximo 8); en archivos que no son Markdown, el `section_analysis`
+  del sidecar registra qué tramos se leyeron y declara el resto como
+  `unanalyzed_parts`. Las notas Markdown nunca llevan ese bloque,
 - la fila SQLite se actualiza (upsert),
 - los embeddings por fragmento se almacenan con clave
   `sha256(modelo ‖ fragmento)` (cambiar el modelo embebedor invalida la

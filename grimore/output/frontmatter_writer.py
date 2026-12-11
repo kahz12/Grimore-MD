@@ -11,7 +11,7 @@ is never touched.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any, Iterable, Optional, Union
 
 import frontmatter
 
@@ -26,6 +26,17 @@ logger = get_logger(__name__)
 # Distinct from ``grimore_generated`` (Synthesizer output) so the two
 # kinds of generated notes can be filtered independently downstream.
 SIDECAR_FLAG_KEY = "grimore_sidecar"
+
+# Diagnostics about how Grimore read a document. They belong in Grimore's own
+# sidecars, never in the YAML of a Markdown note the user owns and edits:
+# a long note's section analysis alone is dozens of lines in Obsidian's
+# Properties panel. Extraction coverage is also kept in the index.
+SIDECAR_ONLY_KEYS = frozenset({"section_analysis", "extraction"})
+
+
+def _note_facing(updates: dict[str, Any]) -> dict[str, Any]:
+    """The subset of ``updates`` that may be written into a Markdown note."""
+    return {key: value for key, value in updates.items() if key not in SIDECAR_ONLY_KEYS}
 _EXTRACTED_START = "<!-- grimore:extracted:start -->"
 _EXTRACTED_END = "<!-- grimore:extracted:end -->"
 
@@ -61,8 +72,8 @@ class FrontmatterWriter:
         """
         if note.format == "md":
             self.write_inline(
-                note.path, updates, dry_run=dry_run,
-                change_journal=change_journal,
+                note.path, _note_facing(updates), dry_run=dry_run,
+                change_journal=change_journal, remove_keys=SIDECAR_ONLY_KEYS,
             )
             return None if dry_run else note.path
 
@@ -104,7 +115,9 @@ class FrontmatterWriter:
         if note.format == "md":
             target = Path(note.path)
             existing = dict(note.metadata or {})
-            desired = dict(updates)
+            desired = _note_facing(updates)
+            # Diagnostics an older Grimore wrote into the note are removed.
+            desired.update({key: None for key in SIDECAR_ONLY_KEYS if key in existing})
         else:
             if not write_sidecars:
                 return None
@@ -183,8 +196,12 @@ class FrontmatterWriter:
         *,
         dry_run: bool = True,
         change_journal=None,
+        remove_keys: Iterable[str] = (),
     ) -> None:
-        """Original Markdown round-trip: merge YAML frontmatter in place."""
+        """Original Markdown round-trip: merge YAML frontmatter in place.
+
+        ``remove_keys`` are deleted from the frontmatter if present.
+        """
         if dry_run:
             logger.info(
                 "dry_run_metadata_update",
@@ -196,6 +213,8 @@ class FrontmatterWriter:
         try:
             post = frontmatter.load(file_path)
             post.metadata.update(metadata_updates)
+            for key in remove_keys:
+                post.metadata.pop(key, None)
             if change_journal is not None:
                 change_journal.capture_before(file_path)
             # Encode explicitly rather than relying on frontmatter.dump()'s
