@@ -89,8 +89,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ran with outside participants.
 - `grimore graph export` (JSON, DOT and Obsidian Canvas). Obsidian already
   draws the graph from the wikilinks that `grimore connect` writes.
+- Category and tag overrides, review decisions and the scan progress file.
+  Only the web UI could set or read them. Their tables stay in existing
+  databases but are no longer read, so overrides made in the web UI no
+  longer apply on the next scan.
+- The unused `markdown-it-py` and `pydantic` dependencies and the
+  `docx-rich` extra.
 
 ### Fixed
+- `pip install .` built a wheel without `cognition`, `memory`, `ingest`,
+  `utils` or `output`: with `namespaces = false`, setuptools skips folders
+  that have no `__init__.py`. Editable installs and CI still worked, so
+  nothing noticed. Every package now has one, and a test keeps it that way.
+- `.gitignore` ignored every folder named `output/`, including the
+  `grimore/output/` package, so new files there were silently left out of
+  commits. The rule now only covers the top-level `output/`.
 - The shell rejected questions with an apostrophe ("what's in my vault?")
   as a parse error. Unbalanced quotes are now an error only on a line that
   starts with a command; anything else is asked.

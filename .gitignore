@@ -55,7 +55,12 @@ grimore.log
 backups/
 
 # Local plugin release bundles (published via GitHub Releases, not tracked).
-output/
+# Anchored: a bare "output/" also matched grimore/output/ and hid new modules.
+/output/
+
+# Internal planning notes.
+GRI/
+docs/New_developments
 
 # Local scratch vault used during manual development/testing.
 # The reproducible reference corpus lives under eval/corpus/.
