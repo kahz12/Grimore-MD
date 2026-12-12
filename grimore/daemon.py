@@ -12,7 +12,6 @@ from pathlib import Path
 from grimore.utils.config import Config
 from grimore.utils.event_log import DaemonEventLog
 from grimore.utils.hashing import sha256_file
-from grimore.utils.index_progress import IndexProgressReporter
 from grimore.utils.logger import get_logger
 from grimore.utils.paths import daemon_lock_path, daemon_log_path
 from grimore.ingest.observer import VaultObserver
@@ -21,7 +20,6 @@ from grimore.ingest.extraction_profile import (
 )
 from grimore.ingest.pdf_reconcile import reconcile_unchanged_document
 from grimore.ingest.parser import MarkdownParser, extraction_diagnostics
-from grimore.memory.classification_overrides import apply_classification_override
 from grimore.memory.db import Database
 from grimore.temporal import derive_document_dates
 from grimore.memory.maintenance import MaintenanceRunner
@@ -65,7 +63,6 @@ class GrimoreDaemon:
             daemon_log_path(),
             enabled=getattr(config.daemon, "log_events", True),
         )
-        self.index_progress = IndexProgressReporter(config.vault.path, "daemon")
         self._stop_requested = threading.Event()
         # Set by the signal handler; see _install_signal_handlers.
         self._signal_received: int | None = None
@@ -154,7 +151,6 @@ class GrimoreDaemon:
 
         logger.info("daemon_starting", vault=self.config.vault.path)
         self.event_log.write("daemon_started", vault=self.config.vault.path, pid=str(_os_getpid()))
-        self.index_progress.start(total=None, dry_run=self.config.output.dry_run)
         # Pull the debounce + polling knobs from DaemonConfig so users can
         # tune them via grimore.toml without editing source. Defaults: a 45 s
         # debounce and the native watcher (inotify/FSEvents), no polling.
@@ -236,9 +232,6 @@ class GrimoreDaemon:
         """Gracefully stops the file system observer, flushes the DB and releases the lock."""
         logger.info("daemon_stopping")
         self.event_log.write("daemon_stopping")
-        progress = getattr(self, "index_progress", None)
-        if progress is not None:
-            progress.finish(status="stopped")
         if self.observer:
             try:
                 self.observer.stop()
@@ -269,10 +262,7 @@ class GrimoreDaemon:
         """
         rel = self._log_path(file_path)
         logger.info("processing_file", path=rel)
-        progress = getattr(self, "index_progress", None)
         change_journal = None
-        if progress is not None:
-            progress.begin_item(rel)
 
         try:
             # 0. Vault-scope guard: reject symlinks or events that somehow
@@ -282,8 +272,6 @@ class GrimoreDaemon:
             except ValueError:
                 logger.warning("path_escape_skipped", path=rel)
                 self.event_log.write("skip", path=rel, reason="path_escape")
-                if progress is not None:
-                    progress.record("skipped", rel, reason="path_escape")
                 return
 
             # 0a. Never re-ingest files inside our own sidecar tree —
@@ -295,8 +283,6 @@ class GrimoreDaemon:
                 pass
             else:
                 self.event_log.write("skip", path=rel, reason="sidecar")
-                if progress is not None:
-                    progress.record("skipped", rel, reason="sidecar")
                 return
 
             # Size+mtime is the O(1) fast path. Hash bytes only when the
@@ -321,15 +307,11 @@ class GrimoreDaemon:
                     disk_stat.st_size, disk_stat.st_mtime_ns,
                 ):
                     self.event_log.write("skip", path=rel, reason="unchanged_stat")
-                    if progress is not None:
-                        progress.record("skipped", rel, reason="unchanged_stat")
                     return
                 file_hash = sha256_file(file_path)
             except OSError as e:
                 logger.error("file_hash_failed", path=rel, error=str(e))
                 self.event_log.write("error", path=rel, error=str(e))
-                if progress is not None:
-                    progress.record("failed", rel, reason="file_hash", error=str(e))
                 return
             stored_hash = (
                 stored_state[0] if stored_state
@@ -342,8 +324,6 @@ class GrimoreDaemon:
                         disk_stat.st_size, disk_stat.st_mtime_ns,
                     )
                 self.event_log.write("skip", path=rel, reason="unchanged_bytes")
-                if progress is not None:
-                    progress.record("skipped", rel, reason="unchanged_bytes")
                 return
 
             # 1. Parse file (defence-in-depth: parser re-validates vault scope)
@@ -359,8 +339,6 @@ class GrimoreDaemon:
             if privacy == "never_process":
                 logger.info("policy_skip", path=rel, reason="privacy: never_process")
                 self.event_log.write("skip", path=rel, reason="privacy")
-                if progress is not None:
-                    progress.record("skipped", rel, reason="privacy")
                 return
 
             # Scan for sensitive data (PII, API keys)
@@ -445,22 +423,6 @@ class GrimoreDaemon:
                         chunks=embedded_chunks,
                         **({"extraction_status": extraction["status"]} if extraction else {}),
                     )
-                    if progress is not None:
-                        if self.config.output.dry_run and refreshed:
-                            try:
-                                refreshed["target"] = str(
-                                    Path(refreshed["target"]).resolve().relative_to(
-                                        self.vault_root,
-                                    )
-                                )
-                            except (OSError, ValueError):
-                                refreshed["target"] = Path(refreshed["target"]).name
-                        progress.record(
-                            "previewed" if self.config.output.dry_run else "processed",
-                            rel, reason=refresh_reason,
-                            chunks=embedded_chunks,
-                            changes=refreshed if self.config.output.dry_run else None,
-                        )
                     if not self.config.output.dry_run:
                         with self._counter_lock:
                             self.processed_count += 1
@@ -468,8 +430,6 @@ class GrimoreDaemon:
                 else:
                     logger.info("file_unchanged", path=rel)
                     self.event_log.write("skip", path=rel, reason="unchanged")
-                    if progress is not None:
-                        progress.record("skipped", rel, reason="unchanged_content")
                 return
 
             with ingest_services(
@@ -485,9 +445,6 @@ class GrimoreDaemon:
                     note_tagger, note, clean_content,
                     known_tags=known_tags_for(getattr(self, "db", None),
                                               getattr(note_tagger, "vault_tax", None)),
-                )
-                cognition_data = apply_classification_override(
-                    self.db, str(file_path), cognition_data,
                 )
 
                 # 6. Output: Update note frontmatter (inline for .md, sidecar
@@ -505,25 +462,7 @@ class GrimoreDaemon:
                     metadata_updates["section_analysis"] = cognition_data["section_analysis"]
                 elif "section_analysis" in note.metadata:
                     metadata_updates["section_analysis"] = None
-                if self.config.output.dry_run:
-                    changes = self.writer.preview_metadata(
-                        note,
-                        metadata_updates,
-                        vault_root=self.vault_root,
-                        sidecar_dir=self.config.vault.sidecar_dir,
-                        write_sidecars=self.config.vault.write_sidecars,
-                    )
-                    if changes:
-                        try:
-                            changes["target"] = str(
-                                Path(changes["target"]).resolve().relative_to(
-                                    self.vault_root,
-                                )
-                            )
-                        except (OSError, ValueError):
-                            changes["target"] = Path(changes["target"]).name
-                else:
-                    changes = None
+                if not self.config.output.dry_run:
                     try:
                         change_journal = ChangeJournal(self.vault_root)
                         change_journal.start(
@@ -552,8 +491,6 @@ class GrimoreDaemon:
                 if self.config.output.dry_run:
                     self.event_log.write("preview", path=rel,
                                          tags=len(cognition_data.get("tags") or []))
-                    if progress is not None:
-                        progress.record("previewed", rel, changes=changes)
                     return
 
                 if not self.config.output.dry_run:
@@ -626,12 +563,6 @@ class GrimoreDaemon:
                     chunks=chunk_count,
                     extraction_status=(extraction["status"] if extraction else None),
                 )
-                if progress is not None:
-                    progress.record(
-                        "processed", rel, chunks=chunk_count,
-                        reason=("partial_extraction" if extraction and
-                                extraction["status"] == "partial" else None),
-                    )
 
         except Exception as e:
             if change_journal is not None:
@@ -641,8 +572,6 @@ class GrimoreDaemon:
                     pass
             logger.error("processing_failed", path=rel, error=str(e))
             self.event_log.write("error", path=rel, error=str(e))
-            if progress is not None:
-                progress.record("failed", rel, reason="processing", error=str(e))
             self.notifier.notify("Grimore: Critical Error", f"Error processing {file_path.name}")
 
     def remove_file(self, file_path: Path) -> None:
@@ -656,14 +585,8 @@ class GrimoreDaemon:
             return
         if self.config.output.dry_run:
             self.event_log.write("preview_delete", path=rel)
-            progress = getattr(self, "index_progress", None)
-            if progress is not None:
-                progress.record("previewed", rel, reason="delete")
             return
         removed = self.db.delete_note_by_path(str(resolved))
         if removed:
             logger.info("file_removed_from_index", path=rel)
             self.event_log.write("deleted", path=rel)
-            progress = getattr(self, "index_progress", None)
-            if progress is not None:
-                progress.record("removed", rel)

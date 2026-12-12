@@ -4,8 +4,7 @@ DOCX adapter — pure stdlib (``zipfile`` + ``xml.etree.ElementTree``).
 Avoiding ``python-docx`` (and therefore ``lxml``) keeps the install
 footprint zero-native-dep and sidesteps the Termux dynamic-linker
 namespace issue that prevents lxml's .so from dlopening inside a venv.
-Users who want richer DOCX handling can install the ``docx-rich`` extra
-and pin a fork of this adapter — this one covers the 90% case.
+This pure-stdlib path covers the 90% case without native dependencies.
 
 The .docx container is a well-specified zip:
 

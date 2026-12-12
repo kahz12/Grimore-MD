@@ -512,12 +512,6 @@ class ChunksMixin(DbBase):
             ).fetchone()
         return int(row[0]) if row else 0
 
-    def get_all_embeddings(self):
-        """Returns all embeddings in the database for connection discovery."""
-        with self._get_connection() as conn:
-            cursor = conn.execute("SELECT note_id, text_content, vector FROM embeddings")
-            return cursor.fetchall()
-
     def get_embeddings_for_notes(
         self, note_ids,
     ) -> list[tuple[int, str, bytes]]:

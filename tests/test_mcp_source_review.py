@@ -68,7 +68,6 @@ def _get(indexed, **extra):
 
 def test_library_identity_is_metadata_only_and_matches_local_protocol(indexed):
     canonical = os.path.normcase(str(indexed.session.vault_root.resolve()))
-    before = indexed.db.list_review_decisions()
     body = _content_payload(_call(indexed.server, "grimore_library_info", {}))
     assert body["contract_version"] == 1
     assert body["vault_identity"] == {
@@ -79,7 +78,6 @@ def test_library_identity_is_metadata_only_and_matches_local_protocol(indexed):
     assert canonical not in str(body)
     assert indexed.session.oracle.router.mock_calls == []
     assert indexed.session.embedder.mock_calls == []
-    assert indexed.db.list_review_decisions() == before
 
 
 def test_library_identity_rejects_unknown_fields_without_database():
@@ -322,12 +320,6 @@ def test_real_review_inbox_does_not_write_or_call_models(indexed):
     assert item["passages"][0]["source_id"] == _id(indexed.records[0])
     assert indexed.session.oracle.router.mock_calls == []
     assert indexed.session.embedder.mock_calls == []
-    assert indexed.db.list_review_decisions() == []
-    indexed.db.record_review_decision(
-        candidate_id=item["id"], kind=item["kind"], decision="dismiss",
-        decided_at="2026-10-07T00:00:00Z", postpone_until=None, snapshot={},
-    )
-    assert _content_payload(_call(indexed.server, "grimore_review_inbox", {}))["items"] == []
 
 
 def test_review_paths_outside_vault_or_missing_have_no_open_link(indexed, tmp_path, monkeypatch):

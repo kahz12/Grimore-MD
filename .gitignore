@@ -54,15 +54,12 @@ grimore.log
 *.log
 backups/
 
-# Runtime state under the developer's test vault is local. The reference corpus
-# itself is versioned so the evaluation datasets' evidence checks are
-# reproducible on a clone.
-test_vault/*
-!test_vault/test_vault/
-!test_vault/test_vault/*
-# Third-party papers kept for manual testing only; not redistributable.
-test_vault/test_vault/*.pdf
-!test_vault/test_vault/informe_humedal_*.pdf
+# Local plugin release bundles (published via GitHub Releases, not tracked).
+output/
+
+# Local scratch vault used during manual development/testing.
+# The reproducible reference corpus lives under eval/corpus/.
+test_vault/
 
 # Your local config: vault path, model names and timeouts are all
 # machine-specific. Copy grimore.toml.example and edit that instead.
@@ -78,13 +75,6 @@ bench/vault/
 bench/work/
 bench/results*.json
 eval/results/
-
-# Internal planning notes.
-GRI/
-docs/New_developments
-
-# Pseudonymous pilot records are local research data, not repository fixtures.
-pilot-data/
 
 # Tooling caches
 .pytest_cache/

@@ -1,6 +1,6 @@
 """The circuit breaker stays coherent when several threads use one router.
 
-The daemon indexes on its watcher thread while the CLI or the HTTP API reads,
+The daemon indexes on its watcher thread while the CLI or MCP reads,
 and both go through the same LLMRouter, so its counters are shared.
 
 What these tests do NOT do is prove the lock is load-bearing on this

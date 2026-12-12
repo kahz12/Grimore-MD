@@ -354,14 +354,3 @@ class Embedder:
         # strict=False: ragged dims (model swapped without re-scan) must
         # truncate and score, not raise — see the retrieval fallback path.
         return sum(a * b for a, b in zip(v1, v2, strict=False))
-
-    @staticmethod
-    def cosine_similarity(v1: list[float], v2: list[float]) -> float:
-        """Calculates cosine similarity between two vectors (magnitude-aware)."""
-        # strict=False: tolerate ragged dims (see dot_product above).
-        dot = sum(a * b for a, b in zip(v1, v2, strict=False))
-        m1 = sum(a * a for a in v1) ** 0.5
-        m2 = sum(b * b for b in v2) ** 0.5
-        if m1 == 0 or m2 == 0:
-            return 0.0
-        return dot / (m1 * m2)

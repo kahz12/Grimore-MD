@@ -1,7 +1,6 @@
 """Document publication, modification, indexing and verification timeline."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Iterable
 
 from grimore.memory._base import DbBase
@@ -16,41 +15,6 @@ def _point(value, source) -> dict[str, str | None]:
 
 class TemporalMixin(DbBase):
     """Persist factual dates with provenance and preserve unknown values."""
-
-    def record_indexed_dates(
-        self,
-        note_id: int,
-        *,
-        published_at: str | None,
-        published_source: str | None,
-        modified_at: str | None,
-        modified_source: str | None,
-        indexed_at: str | None = None,
-    ) -> None:
-        indexed_at = indexed_at or datetime.now(timezone.utc).isoformat(
-            timespec="seconds",
-        ).replace("+00:00", "Z")
-        with self._get_connection() as conn:
-            conn.execute(
-                """
-                INSERT INTO note_temporal
-                    (note_id, published_at, published_source,
-                     modified_at, modified_source, indexed_at, indexed_source)
-                VALUES (?, ?, ?, ?, ?, ?, 'grimore:index')
-                ON CONFLICT(note_id) DO UPDATE SET
-                    published_at = excluded.published_at,
-                    published_source = excluded.published_source,
-                    modified_at = excluded.modified_at,
-                    modified_source = excluded.modified_source,
-                    indexed_at = excluded.indexed_at,
-                    indexed_source = excluded.indexed_source
-                """,
-                (
-                    note_id, published_at, published_source,
-                    modified_at, modified_source, indexed_at,
-                ),
-            )
-            conn.commit()
 
     def note_timeline_needs_backfill(self, note_path: str) -> bool:
         """Whether an existing indexed note lacks its temporal record."""

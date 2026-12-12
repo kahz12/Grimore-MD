@@ -15,8 +15,8 @@ from grimore.ingest.adapters.pdf import PdfAdapter
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "eval" / "pdf_extraction.yaml"
-SOURCE = ROOT / "test_vault" / "test_vault" / "informe_humedal_la_esperanza.pdf"
-SCAN = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
+SOURCE = ROOT / "eval" / "corpus" / "informe_humedal_la_esperanza.pdf"
+SCAN = ROOT / "eval" / "corpus" / "informe_humedal_escaneado.pdf"
 OCR_MANIFEST = ROOT / "eval" / "pdf_ocr.yaml"
 
 

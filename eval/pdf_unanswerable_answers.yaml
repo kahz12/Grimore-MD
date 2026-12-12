@@ -2,7 +2,7 @@ version: 2
 set: tuning
 corpus_version: pdf-controlled-layout-2026-10-06
 # Absence is asserted only in the single PDF copied by benchmark_answers.py,
-# not in every document of test_vault. Freeze before the first model run.
+# not in every document of eval/corpus. Freeze before the first model run.
 questions:
   - id: pdf-missing-sampling-hour
     question: ¿A qué hora exacta se mide la calidad del agua el primer martes de cada mes?

@@ -46,13 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The first scan after upgrading re-chunks and re-embeds every Markdown note
     once. It does not re-tag, call the chat model or rewrite the notes. Later
     scans skip unchanged notes as before.
-  - The web UI's source viewer now shows Markdown notes by section and jumps
-    to the cited one.
   - On the bundled corpus, without generating answers:
     - Spanish/English tuning set: the expected passage reached the model in
       18/20 cases instead of 16/20, with the right note still first in every
       turn.
-    - Phase-0 tuning set: 44/44 instead of 43/44.
+    - Baseline tuning set: 44/44 instead of 43/44.
     - Held-out set, run once with the design fixed: 26/30 instead of 24/30.
       The right note came first in 25 of 26 turns instead of 26. The one loss
       is a follow-up whose rewrite dropped the conversation, so neither index
@@ -75,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Spanish/English tuning set: the right note came first in 100% of turns
     instead of 80%, and the expected passage reached the model in 16/20
     cases instead of 12/20.
-  - Phase-0 tuning set: the expected passage reached the model in 43/44
+  - Baseline tuning set: the expected passage reached the model in 43/44
     cases instead of 39/44.
   - Held-out set, run once with the value fixed: right note first in 100%
     of turns instead of 96%, with no regressions.
@@ -145,13 +143,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   quotes are stripped. A rewrite that still introduces a name or number absent
   from the conversation is discarded, and the previous question plus the
   follow-up is used instead. In a fresh run, none of 18 rewrites added
-  facts and none kept Markdown. Retrieval held steady: on Phase-0 tuning
+  facts and none kept Markdown. Retrieval held steady: on baseline tuning
   follow-ups, right note first 22/22 (was 21/22) and passage in context
   21/22 (unchanged); the held-out set, run once, was unchanged.
-- The web search and the MCP `grimore_search` tool ignored a configured
-  `rrf_k` and always fused with 60, so their "related passages" could
-  differ from the ones used to answer. Every caller now uses the configured
-  fusion values.
+- The MCP `grimore_search` tool ignored a configured `rrf_k` and always
+  fused with 60, so its "related passages" could differ from the ones used
+  to answer. Every caller now uses the configured fusion values.
 
 ## [3.4.0] - 2026-10-22
 

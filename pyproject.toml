@@ -8,17 +8,16 @@ version = "3.4.0"
 description = "Automated Knowledge Engine for your Markdown Vault"
 readme = "README.md"
 requires-python = ">=3.11"
+authors = [{ name = "AleDev" }]
 dependencies = [
     "watchdog>=4.0.0",
     "python-frontmatter>=1.1.0",
-    "markdown-it-py>=3.0.0",
     "typer>=0.12.0",
     "structlog>=24.1.0",
     "rich>=13.7.0",
     "python-dotenv>=1.0.1",
     "pyyaml>=6.0.1",
     "gitpython>=3.1.43",
-    "pydantic>=2.0.0",
     "requests>=2.31.0",
     "prompt-toolkit>=3.0.0",
     "platformdirs>=4.0.0",
@@ -53,9 +52,6 @@ dependencies = [
 # Faster HTML/XML parsing. bs4 will auto-prefer lxml when available;
 # Grimore degrades cleanly to the stdlib html.parser when it isn't.
 html-fast = ["lxml>=5.1.0"]
-# Richer DOCX extraction (style names, core properties). The built-in
-# stdlib path covers the 90% case without any native deps.
-docx-rich = ["python-docx>=1.1.0"]
 # Alternative PDF engines. Both are opt-in because they're heavier
 # than pypdf and (in PyMuPDF's case) have a stricter licence.
 pdf-plumber = ["pdfplumber>=0.11"]
@@ -87,11 +83,19 @@ vec = ["sqlite-vec>=0.1.0"]
 # pulls in torch, which is a heavy wheel; Termux/ARM users may want to
 # stay on the default "llm" engine.
 reranker = ["sentence-transformers>=2.7"]
+
+[project.urls]
+Homepage = "https://github.com/kahz12/Grimore-MD"
+Repository = "https://github.com/kahz12/Grimore-MD"
+Issues = "https://github.com/kahz12/Grimore-MD/issues"
+Changelog = "https://github.com/kahz12/Grimore-MD/blob/main/CHANGELOG.md"
+
 [project.scripts]
 grimore = "grimore.cli:app"
 
 [tool.setuptools.packages.find]
 include = ["grimore*"]
+namespaces = false
 
 [tool.setuptools.package-data]
 "grimore.cognition" = ["prompts/*.txt"]

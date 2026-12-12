@@ -2,7 +2,7 @@
 
 * `daemon stop` must succeed quietly even when the daemon has already removed
   its own PID file;
-* the version a client reads from the API or MCP must be the package's own;
+* the version a client reads from MCP must be the package's own;
 * `grimore preflight` must report a missing vault instead of raising.
 """
 import os
@@ -93,8 +93,21 @@ class TestVersionIsSingleSourced:
         for mod in ("grimore/mcp_server.py",):
             src = pathlib.Path(mod).read_text()
             for line in src.splitlines():
-                if re.search(r'(_API_VERSION|"version")\s*[:=]\s*"\d+\.\d+', line):
+                if re.search(r'"version"\s*[:=]\s*"\d+\.\d+', line):
                     pytest.fail(f"{mod} restates a version literal: {line.strip()}")
+
+    def test_init_fallback_matches_pyproject(self):
+        """The source-tree fallback in grimore/__init__.py stays in sync with pyproject.toml."""
+        import pathlib
+        import re
+        import tomllib
+
+        root = pathlib.Path(__file__).resolve().parents[1]
+        declared = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+        init_src = (root / "grimore" / "__init__.py").read_text(encoding="utf-8")
+        match = re.search(r'__version__\s*=\s*"([^"]+)"', init_src)
+        assert match is not None, "fallback __version__ literal not found in grimore/__init__.py"
+        assert match.group(1) == declared
 
 
 class TestFirstRunOnAMissingVault:

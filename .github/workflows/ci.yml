@@ -21,7 +21,7 @@ jobs:
       - name: Install ruff
         run: pip install "ruff>=0.8,<1.0"
       - name: ruff check
-        run: ruff check grimore
+        run: ruff check grimore tests eval bench integrations
 
   typecheck:
     name: Types (mypy)

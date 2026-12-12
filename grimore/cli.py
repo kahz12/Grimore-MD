@@ -24,11 +24,9 @@ from grimore.ingest.extraction_profile import (
 )
 from grimore.ingest.pdf_reconcile import reconcile_unchanged_document
 from grimore.ingest.parser import MarkdownParser, extraction_diagnostics, iter_vault_documents
-from grimore.memory.classification_overrides import apply_classification_override
 from grimore.memory.db import Database
 from grimore.temporal import derive_document_dates
 from grimore.utils.hashing import sha256_file
-from grimore.utils.index_progress import IndexProgressReporter
 from grimore.memory.maintenance import MaintenanceRunner
 from grimore.memory.taxonomy import load_taxonomy_from_vault, save_taxonomy_to_vault
 from grimore.operations import (
@@ -239,13 +237,11 @@ def scan(
         sidecar_dir=config.vault.sidecar_dir,
         sniff_magic=config.ingest.sniff_magic,
     )
-    index_progress = IndexProgressReporter(vault_root, "scan")
     change_journal = None
-    change_set_id = None
     if files and not is_dry_run:
         try:
             change_journal = ChangeJournal(vault_root)
-            change_set_id = change_journal.start(
+            change_journal.start(
                 "scan", details={"source": "cli", "file_count": len(files)},
             )
         except OSError as exc:
@@ -254,9 +250,6 @@ def scan(
             # and make the missing protection visible in structured logs.
             logger.warning("change_journal_unavailable", error=str(exc))
             change_journal = None
-    index_progress.start(
-        total=len(files), dry_run=is_dry_run, change_set_id=change_set_id,
-    )
 
     if not files:
         formats_label = ", ".join(config.vault.formats) or "md"
@@ -265,7 +258,6 @@ def scan(
             f"[cyan]{actual_vault_path}[/].",
             title="Empty vault",
         ))
-        index_progress.finish()
         return
 
     stats = {
@@ -279,8 +271,6 @@ def scan(
         task = progress.add_task("Scanning", total=len(files))
         for file in files:
             rel = file.relative_to(actual_vault_path)
-            rel_label = str(rel)
-            index_progress.begin_item(rel_label)
             progress.update(task, description=f"[grimore.muted]{rel}[/]")
 
             # Size+mtime is the O(1) fast path. Only read the whole
@@ -304,14 +294,12 @@ def scan(
                     disk_stat.st_size, disk_stat.st_mtime_ns,
                 ):
                     stats["unchanged"] += 1
-                    index_progress.record("skipped", rel_label, reason="unchanged_stat")
                     progress.advance(task)
                     continue
                 file_hash = sha256_file(file)
             except OSError as e:
                 stats["errors"] += 1
                 logger.error("file_hash_failed", path=str(file), error=str(e))
-                index_progress.record("failed", rel_label, reason="file_hash", error=str(e))
                 progress.advance(task)
                 continue
             stored_hash = stored_state[0] if stored_state else db.get_file_hash(str(file))
@@ -321,7 +309,6 @@ def scan(
                         str(file), file_hash, disk_stat.st_size, disk_stat.st_mtime_ns,
                     )
                 stats["unchanged"] += 1
-                index_progress.record("skipped", rel_label, reason="unchanged_bytes")
                 progress.advance(task)
                 continue
 
@@ -331,7 +318,6 @@ def scan(
             except Exception as e:
                 stats["errors"] += 1
                 logger.error("parse_failed", path=str(file), error=str(e))
-                index_progress.record("failed", rel_label, reason="parse", error=str(e))
                 progress.advance(task)
                 continue
             document_dates = derive_document_dates(
@@ -343,7 +329,6 @@ def scan(
             # the scanner, the LLM or the embedder.
             if note.metadata.get("privacy") == "never_process":
                 stats["skipped"] += 1
-                index_progress.record("skipped", rel_label, reason="privacy")
                 progress.advance(task)
                 continue
 
@@ -359,7 +344,7 @@ def scan(
                     "pdf_same_text_refresh" if note.format == "pdf" else "markdown_rechunk"
                 )
                 try:
-                    refreshed = (
+                    if extraction is not None:
                         writer.refresh_extraction_metadata(
                             note, extraction,
                             vault_root=vault_root,
@@ -367,8 +352,7 @@ def scan(
                             write_sidecars=config.vault.write_sidecars,
                             dry_run=is_dry_run,
                             change_journal=change_journal,
-                        ) if extraction is not None else None
-                    )
+                        )
                     embedded_chunks = 0
                     if refresh_chunks and not is_dry_run:
                         sensitive_findings = security.scan_for_sensitive_data(note.content)
@@ -388,9 +372,6 @@ def scan(
                 except Exception as exc:
                     stats["errors"] += 1
                     logger.error(f"{refresh_reason}_failed", path=str(file), error=str(exc))
-                    index_progress.record(
-                        "failed", rel_label, reason=refresh_reason, error=str(exc),
-                    )
                     progress.advance(task)
                     continue
                 if not refresh_chunks and not is_dry_run:
@@ -403,21 +384,8 @@ def scan(
                     stats["chunks"] += embedded_chunks
                     if extraction and extraction["status"] == "partial":
                         stats["partial"] += 1
-                    if is_dry_run and refreshed:
-                        try:
-                            refreshed["target"] = str(
-                                Path(refreshed["target"]).resolve().relative_to(vault_root)
-                            )
-                        except (OSError, ValueError):
-                            refreshed["target"] = Path(refreshed["target"]).name
-                    index_progress.record(
-                        "previewed" if is_dry_run else "processed", rel_label,
-                        reason=refresh_reason, chunks=embedded_chunks,
-                        changes=refreshed if is_dry_run else None,
-                    )
                 else:
                     stats["unchanged"] += 1
-                    index_progress.record("skipped", rel_label, reason="unchanged_content")
                 progress.advance(task)
                 continue
 
@@ -440,9 +408,6 @@ def scan(
                         note_tagger, note, clean_content,
                         known_tags=known_tags_for(db, vault_tax),
                     )
-                    cognition_data = apply_classification_override(
-                        db, str(file), cognition_data,
-                    )
 
                     metadata_updates = {
                         "tags": cognition_data["tags"],
@@ -461,20 +426,6 @@ def scan(
                         metadata_updates["section_analysis"] = None
 
                     if is_dry_run:
-                        changes = writer.preview_metadata(
-                            note,
-                            metadata_updates,
-                            vault_root=vault_root,
-                            sidecar_dir=config.vault.sidecar_dir,
-                            write_sidecars=config.vault.write_sidecars,
-                        )
-                        if changes:
-                            try:
-                                changes["target"] = str(
-                                    Path(changes["target"]).resolve().relative_to(vault_root)
-                                )
-                            except (OSError, ValueError):
-                                changes["target"] = Path(changes["target"]).name
                         stats["processed"] += 1
                         if extraction and extraction["status"] == "partial":
                             stats["partial"] += 1
@@ -484,16 +435,10 @@ def scan(
                             tags=cognition_data["tags"],
                             summary=cognition_data["summary"][:80],
                         )
-                        index_progress.record(
-                            "previewed", rel_label, changes=changes,
-                            reason=("partial_extraction" if extraction and
-                                    extraction["status"] == "partial" else None),
-                        )
                         progress.advance(task)
                         continue
 
                     try:
-                        embedded_chunks = 0
                         # Take the safety snapshot immediately before writing.
                         if config.output.auto_commit and git_guard.is_repo_ready():
                             git_guard.commit_pre_change(str(file))
@@ -557,7 +502,6 @@ def scan(
                                 ),
                             )
                             stats["chunks"] += result.embedded
-                            embedded_chunks = result.embedded
                             if result.stored != len(candidate_chunks):
                                 raise RuntimeError("embedding incomplete; file remains pending for retry")
                             db.complete_note_indexing(
@@ -573,28 +517,16 @@ def scan(
                         stats["processed"] += 1
                         if extraction and extraction["status"] == "partial":
                             stats["partial"] += 1
-                        index_progress.record(
-                            "processed", rel_label, chunks=embedded_chunks,
-                            reason=("partial_extraction" if extraction and
-                                    extraction["status"] == "partial" else None),
-                        )
                     except Exception as e:
                         stats["errors"] += 1
                         logger.error("processing_failed", path=str(file), error=str(e))
-                        index_progress.record(
-                            "failed", rel_label, reason="processing", error=str(e),
-                        )
 
                     progress.advance(task)
             except Exception as exc:
                 stats["errors"] += 1
                 logger.error("processing_failed", path=str(file), error=str(exc))
-                index_progress.record(
-                    "failed", rel_label, reason="processing", error=str(exc),
-                )
                 progress.advance(task)
 
-    index_progress.finish()
     if change_journal is not None:
         change_journal.finish(
             "completed_with_errors" if stats["errors"] else "completed",

@@ -7,7 +7,6 @@ import json
 import math
 import os
 import re
-import tempfile
 from pathlib import Path
 import tomllib
 from dotenv import load_dotenv
@@ -427,11 +426,6 @@ def set_active_profile(name: str | None) -> None:
     _ACTIVE_PROFILE = name or None
 
 
-def get_active_profile() -> str | None:
-    """Return the currently-stashed profile name, or ``None``."""
-    return _ACTIVE_PROFILE
-
-
 def _deep_merge(base: dict, overlay: dict) -> dict:
     """Recursively merge ``overlay`` over ``base``.
 
@@ -575,58 +569,4 @@ def update_cognition_models(
     if embedding_model is not None:
         text = _set_cognition_string(text, "model_embeddings_local", embedding_model)
     path.write_text(text, encoding="utf-8")
-    return True
-
-
-def update_setup_config(
-    *,
-    vault_path: str,
-    chat_model: str,
-    embedding_model: str,
-    config_path: str | Path = "grimore.toml",
-) -> bool:
-    """Atomically persist the three setup-assistant fields.
-
-    This intentionally cannot mutate arbitrary sections or keys. Existing
-    comments and unrelated settings are retained, the resulting TOML is
-    parsed before replacement, and symlinked configuration files are refused.
-    Returns whether the resulting bytes differ from the existing file.
-    """
-    path = Path(config_path)
-    if path.is_symlink():
-        raise ValueError("refusing to replace a symlinked configuration file")
-    if path.exists() and not path.is_file():
-        raise ValueError("configuration path is not a regular file")
-    original = path.read_text(encoding="utf-8") if path.exists() else ""
-    if len(original.encode("utf-8")) > 1_000_000:
-        raise ValueError("configuration file is too large to update safely")
-
-    updated = _set_section_string(original, "vault", "path", vault_path)
-    updated = _set_section_string(
-        updated, "cognition", "model_llm_local", chat_model,
-    )
-    updated = _set_section_string(
-        updated, "cognition", "model_embeddings_local", embedding_model,
-    )
-    # Validate the exact bytes before they can replace the live file.
-    tomllib.loads(updated)
-    if updated == original:
-        return False
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent,
-    )
-    temporary = Path(temporary_name)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(updated)
-            handle.flush()
-            os.fsync(handle.fileno())
-        if path.exists():
-            os.chmod(temporary, path.stat().st_mode & 0o777)
-        os.replace(temporary, path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
     return True

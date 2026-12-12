@@ -134,7 +134,7 @@ ask "what are my notes about?" or "¿de qué tratan mis notas?".
 | Surface | What it does |
 | :--- | :--- |
 | `grimore mcp` | Read-only stdio MCP: answers, search, indexed passages and review candidates. [Setup](docs/mcp-setup.md). |
-| Obsidian plugin | Local desktop panel for search, indexed sources and read-only review. [Local ZIP 0.1.1](output/obsidian-0.1.1/grimore-readonly-0.1.1.zip). Not installed automatically; manual acceptance pending. |
+| Obsidian plugin | Local desktop panel for search, indexed sources and read-only review. Published on [GitHub Releases](https://github.com/kahz12/Grimore-MD/releases) or built locally via `python integrations/obsidian/package_plugin.py build --output-dir output/obsidian-0.1.1`. |
 | `--profile <name>` | Switch between named vault profiles defined as `[profiles.<name>]` in `grimore.toml`. |
 | `/thread save\|resume\|list` | Persist shell conversations as JSONL under `~/.grimore/threads` and resume them across sessions. |
 | OpenAI-compatible backend | Point Grimore at llama.cpp server, vLLM, LM Studio, OpenRouter or OpenAI by setting `[cognition].llm_backend = "openai"`. |
@@ -163,7 +163,7 @@ graph TD
 
 ## Privacy
 
-Local-first by construction: with `cognition.allow_remote = false` (the default), LLM calls are rejected unless the endpoint resolves to a loopback address — and the connection is pinned to that validated IP so DNS can't rebind it mid-request. Every destructive operation defaults to `--dry-run`. PII detection, prompt-injection neutralisation (note content **and** client-supplied conversation history), hardened XML parsing for office/EPUB documents (entity-expansion DoS defence), constant-time and brute-force-throttled API-token checks on every `/api/*` route (with `--strict-token` to require the token even from localhost — recommended on Android, where apps share the loopback interface), automatic git snapshots, and path containment via `SecurityGuard` round out the safety model — see the [user guide](docs/USER_GUIDE_EN.md#10-privacy--safety) for the full picture.
+Local-first by construction: with `cognition.allow_remote = false` (the default), LLM calls are rejected unless the endpoint resolves to a loopback address — and the connection is pinned to that validated IP so DNS can't rebind it mid-request. Every destructive operation defaults to `--dry-run`. PII detection, prompt-injection neutralisation (note content **and** prior conversation turns), hardened XML parsing for office/EPUB documents (entity-expansion DoS defence), automatic git snapshots, and path containment via `SecurityGuard` round out the safety model — see the [user guide](docs/USER_GUIDE_EN.md#10-privacy--safety) for the full picture.
 
 ## Documentation
 

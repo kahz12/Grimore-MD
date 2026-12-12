@@ -49,22 +49,6 @@ class TestSimilarity:
         b = Embedder.normalize([0.0, 1.0])
         assert math.isclose(Embedder.dot_product(a, b), 0.0, abs_tol=1e-9)
 
-    def test_cosine_handles_zero_vector(self):
-        assert Embedder.cosine_similarity([0.0, 0.0], [1.0, 1.0]) == 0.0
-
-    def test_cosine_magnitude_independent(self):
-        # cosine_similarity should not depend on magnitude
-        a = [1.0, 0.0]
-        b = [5.0, 0.0]
-        assert math.isclose(Embedder.cosine_similarity(a, b), 1.0, abs_tol=1e-9)
-
-    def test_dot_product_equals_cosine_for_unit_vectors(self):
-        a = Embedder.normalize([1.0, 2.0, 3.0])
-        b = Embedder.normalize([4.0, 5.0, 6.0])
-        dot = Embedder.dot_product(a, b)
-        cos = Embedder.cosine_similarity(a, b)
-        assert math.isclose(dot, cos, abs_tol=1e-9)
-
 
 class TestEmbedTimeoutWiring:
     """Embedder must read its HTTP timeout from CognitionConfig."""

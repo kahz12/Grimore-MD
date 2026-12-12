@@ -1,5 +1,5 @@
 version: 1
-corpus_root: ../test_vault/test_vault
+corpus_root: ./corpus
 documents:
   - id: humedal-scan-page-1
     path: informe_humedal_escaneado.pdf

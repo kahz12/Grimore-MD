@@ -7,11 +7,9 @@ from grimore.utils.config import (
     _deep_merge,
     _load_project_env,
     _set_cognition_string,
-    get_active_profile,
     load_config,
     set_active_profile,
     update_cognition_models,
-    update_setup_config,
 )
 
 
@@ -172,57 +170,6 @@ class TestUpdateCognitionModels:
         assert 'model_embeddings_local = "ze"' in text
 
 
-class TestUpdateSetupConfig:
-    def test_creates_scoped_config_and_escapes_values(self, tmp_path):
-        path = tmp_path / "grimore.toml"
-
-        changed = update_setup_config(
-            vault_path=str(tmp_path / 'vault "quoted"'),
-            chat_model='chat "safe"',
-            embedding_model="embed",
-            config_path=path,
-        )
-
-        assert changed is True
-        config = load_config(str(path))
-        assert config.vault.path == str(tmp_path / 'vault "quoted"')
-        assert config.cognition.model_llm_local == 'chat "safe"'
-        assert config.cognition.model_embeddings_local == "embed"
-        assert update_setup_config(
-            vault_path=str(tmp_path / 'vault "quoted"'),
-            chat_model='chat "safe"', embedding_model="embed", config_path=path,
-        ) is False
-
-    def test_preserves_unrelated_sections_and_comments(self, tmp_path):
-        path = tmp_path / "grimore.toml"
-        path.write_text(
-            '# retained\n[vault]\npath = "old"\n[memory]\ndb_path = "notes.db"\n',
-            encoding="utf-8",
-        )
-
-        update_setup_config(
-            vault_path="new", chat_model="chat", embedding_model="embed",
-            config_path=path,
-        )
-
-        text = path.read_text(encoding="utf-8")
-        assert "# retained" in text
-        assert 'db_path = "notes.db"' in text
-
-    def test_refuses_symlinked_config(self, tmp_path):
-        target = tmp_path / "target.toml"
-        target.write_text('[vault]\npath = "old"\n', encoding="utf-8")
-        link = tmp_path / "grimore.toml"
-        link.symlink_to(target)
-
-        with pytest.raises(ValueError, match="symlinked"):
-            update_setup_config(
-                vault_path="new", chat_model="chat", embedding_model="embed",
-                config_path=link,
-            )
-        assert 'path = "old"' in target.read_text(encoding="utf-8")
-
-
 # ── multi-vault profiles ───────────────────────────────────────────────────
 
 
@@ -230,10 +177,9 @@ class TestUpdateSetupConfig:
 def reset_profile_state(monkeypatch):
     """Ensure each profile test starts with a clean module-level stash + env."""
     monkeypatch.delenv("GRIMORE_PROFILE", raising=False)
-    previous = get_active_profile()
     set_active_profile(None)
     yield
-    set_active_profile(previous)
+    set_active_profile(None)
 
 
 class TestDeepMerge:

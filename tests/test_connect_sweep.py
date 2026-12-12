@@ -232,8 +232,9 @@ class TestFirstChunkVectors:
         """
         _vault(db, notes=4, chunks_per_note=3)
         seen: dict[int, bytes] = {}
-        for note_id, _text, blob in db.get_all_embeddings():
-            seen.setdefault(note_id, blob)
+        with db._get_connection() as conn:
+            for note_id, blob in conn.execute("SELECT note_id, vector FROM embeddings"):
+                seen.setdefault(note_id, blob)
 
         assert db.get_first_chunk_vectors() == list(seen.items())
 

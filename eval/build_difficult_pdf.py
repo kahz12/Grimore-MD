@@ -1,4 +1,4 @@
-"""Build layout/scan stress controls derived only from test_vault content.
+"""Build layout/scan stress controls derived only from eval/corpus content.
 
 Optional authoring dependencies: reportlab, pypdf and Pillow. Production
 extraction and the published fixture do not require reportlab.
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "eval" / "pdf" / "difficult_humedal.pdf"
-SCANNED = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
+SCANNED = ROOT / "eval" / "corpus" / "informe_humedal_escaneado.pdf"
 
 
 def build(output: Path, font_dir: Path = Path("/usr/share/fonts/truetype/liberation")) -> Path:

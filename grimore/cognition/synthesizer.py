@@ -433,18 +433,6 @@ class Synthesizer:
 
     # ── prompt + output ────────────────────────────────────────────────
 
-    def _build_prompt(
-        self, kind: str, value: str, sources: list[SourcePassage]
-    ) -> str:
-        """Compose the user-prompt with the source excerpts.
-
-        Keeps adding sources until the running total would exceed the
-        char cap; truncated entries are skipped wholesale (don't tear
-        a wrap_untrusted block, same defence Oracle uses).
-        """
-        prompt, _included, _dropped = self._build_prompt_plan(kind, value, sources)
-        return prompt
-
     def _build_prompt_plan(
         self, kind: str, value: str, sources: list[SourcePassage],
     ) -> tuple[str, list[SourcePassage], list[SourcePassage]]:

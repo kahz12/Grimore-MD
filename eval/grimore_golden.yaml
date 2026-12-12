@@ -2,7 +2,7 @@
 #
 # The BASELINE golden set used by `grimore eval` to measure retrieval + answer
 # quality after every retrieval-related change. Grounded in the shipped
-# reference vault (`./test_vault`, see grimore.toml) so it is runnable as-is:
+# reference vault (`./eval/corpus`) so it is runnable as-is:
 # scan that vault, then `grimore eval`.
 #
 # ── How to add / edit questions (read before touching this file) ────────────

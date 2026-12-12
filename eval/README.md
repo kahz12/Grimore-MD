@@ -154,7 +154,7 @@ excludes empty, silent, unassessed and no-context answers from its cue-check
 denominator. It does not rewrite historical `abstention_rate` or `pass_rate`.
 Publish that denominator and unassessed cases alongside pending review. Absence
 claims in `pdf_unanswerable_answers.yaml` apply only to the copied control
-PDF, never to all of `test_vault`; keep this manifest separate from the three
+PDF, never to all of `eval/corpus`; keep this manifest separate from the three
 positive cases and from held-out evaluation.
 
 Passage presence normalizes case, Unicode composition, whitespace and inline
@@ -217,7 +217,7 @@ to measure, using fresh processes and a new output directory. Paired comparisons
 must match the pre-selection context, ranking, model identities, code and settings
 apart from the declared switch; keep failures in counts and human verdicts pending.
 
-1. `grimore scan` the reference vault (`./test_vault`), then run
+1. `grimore scan` the reference vault (`./eval/corpus`), then run
    `grimore eval` (or `--retrieval-only` for a fast, deterministic check).
 2. `pytest tests/test_eval.py` — `test_shipped_golden_loads_and_is_stratified`
    guards the schema.

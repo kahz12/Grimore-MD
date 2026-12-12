@@ -120,11 +120,6 @@ class SearchMixin(DbBase):
         """
         return bool(self._vec_available and self._vec_dim is not None)
 
-    @property
-    def vec_dim(self) -> Optional[int]:
-        """Embedding dim currently held by ``embeddings_vec`` (None if absent)."""
-        return self._vec_dim
-
     def vec_search(
         self,
         query_vector: bytes | list[float],

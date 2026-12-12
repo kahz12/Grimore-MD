@@ -33,19 +33,6 @@ def _document(note_id: int | None, path: str, title: str = "") -> dict:
     }
 
 
-def _parse_utc(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    raw = value[:-1] + "+00:00" if value.endswith("Z") else value
-    try:
-        parsed = datetime.fromisoformat(raw)
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
-
-
 def _note_metadata_for_paths(db, paths: set[str]) -> dict[str, tuple[int, str]]:
     if not paths:
         return {}
@@ -59,6 +46,30 @@ def _note_metadata_for_paths(db, paths: set[str]) -> dict[str, tuple[int, str]]:
                 tuple(batch),
             ).fetchall()
             out.update({path: (int(note_id), title or "") for note_id, path, title in rows})
+    return out
+
+
+def _note_classifications(db, note_ids: set[int]) -> dict[int, dict]:
+    ordered = sorted(note_ids)
+    if not ordered:
+        return {}
+    out: dict[int, dict] = {}
+    with db._get_connection() as conn:
+        for batch in _batched(ordered):
+            marks = ",".join("?" * len(batch))
+            for note_id, category in conn.execute(
+                f"SELECT id, category FROM notes WHERE id IN ({marks})",
+                tuple(batch),
+            ).fetchall():
+                out[int(note_id)] = {"category": category, "tags": []}
+            for note_id, tag in conn.execute(
+                "SELECT nt.note_id, t.name FROM note_tags nt "
+                "JOIN tags t ON t.id = nt.tag_id "
+                f"WHERE nt.note_id IN ({marks}) ORDER BY t.name",
+                tuple(batch),
+            ).fetchall():
+                if int(note_id) in out:
+                    out[int(note_id)]["tags"].append(tag)
     return out
 
 
@@ -208,7 +219,6 @@ def build_review_inbox(
     session,
     *,
     duplicate_limit: int = 30,
-    include_inactive: bool = False,
 ) -> dict:
     """Return inspectable review candidates without changing persisted state.
 
@@ -262,7 +272,7 @@ def build_review_inbox(
     }
     selected_ids = set(first_chunk_ids.values()) | near_ids
     evidence_records = session.db.get_evidence_records(selected_ids)
-    classifications = session.db.get_note_classifications(note_ids)
+    classifications = _note_classifications(session.db, note_ids)
     timelines = session.db.get_note_timelines(note_ids)
 
     items: list[dict] = []
@@ -438,33 +448,13 @@ def build_review_inbox(
         {"high": 0, "medium": 1, "low": 2}.get(item["priority"], 3),
         item["id"],
     ))
-    states = session.db.get_review_candidate_states(item["id"] for item in items)
     now = datetime.now(timezone.utc)
-    visible_items = []
-    for item in items:
-        state = states.get(item["id"])
-        if state:
-            item["review_state"] = {
-                key: state.get(key)
-                for key in (
-                    "decision", "decided_at", "postpone_until", "source",
-                )
-            }
-        inactive = bool(state and state.get("decision") in {"confirm", "dismiss"})
-        if state and state.get("decision") == "postpone":
-            postpone_until = _parse_utc(state.get("postpone_until"))
-            inactive = postpone_until is not None and postpone_until > now
-            item["review_state"]["postpone_active"] = inactive
-        if include_inactive or not inactive:
-            visible_items.append(item)
-
     counts = dict.fromkeys(_KIND_ORDER, 0)
-    for item in visible_items:
+    for item in items:
         counts[item["kind"]] += 1
     return {
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": "candidates_only",
-        "counts": {"all": len(visible_items), **counts},
-        "items": visible_items,
-        "history": session.db.list_review_decisions(limit=50),
+        "counts": {"all": len(items), **counts},
+        "items": items,
     }

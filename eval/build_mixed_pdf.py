@@ -1,4 +1,4 @@
-"""Build a mixed text/scan PDF without touching the reference corpus in test_vault/.
+"""Build a mixed text/scan PDF without touching the reference corpus in eval/corpus/.
 
 Physical pages are: original digital page 2, scanned page 1, digital page 3.
 Printed folios deliberately differ from PDF page ordinals on the first two
@@ -13,8 +13,8 @@ from pypdf import PdfReader, PdfWriter
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "eval" / "pdf" / "mixed_humedal.pdf"
-DIGITAL = ROOT / "test_vault" / "test_vault" / "informe_humedal_la_esperanza.pdf"
-SCANNED = ROOT / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
+DIGITAL = ROOT / "eval" / "corpus" / "informe_humedal_la_esperanza.pdf"
+SCANNED = ROOT / "eval" / "corpus" / "informe_humedal_escaneado.pdf"
 
 
 def build(output: Path) -> Path:

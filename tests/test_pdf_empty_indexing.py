@@ -22,7 +22,7 @@ from grimore.utils.security import SecurityGuard
 
 SCAN = (
     Path(__file__).resolve().parents[1]
-    / "test_vault" / "test_vault" / "informe_humedal_escaneado.pdf"
+    / "eval" / "corpus" / "informe_humedal_escaneado.pdf"
 )
 
 

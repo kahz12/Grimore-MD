@@ -40,7 +40,7 @@ There are two distinct receivers to consider:
 | `grimore_search` | At most 200 characters of each matching indexed chunk (plus a truncation marker), note id, title, score, `source_id` and `indexed_file_hash`. No full passages or live file hashes. | The embedding service receives the search query. There is no chat completion. BM25 matching remains in-process. |
 | `grimore_get_note` | The selected note's metadata, stored path (currently absolute), **currently readable body**, and `extraction` diagnostics. A PDF can be `complete`, `recovered`, or `partial` by page; a file that cannot currently be read reports `failed`. This body can be larger or newer than its indexed chunks. | Nothing; the file is parsed locally and returned directly to the MCP client. |
 | `grimore_get_source` | One stored passage, relative path, locator, indexed/current hashes, file state and extraction coverage. Legacy rows without full text remain explicit excerpts. Optional Obsidian targets expose the requested vault name/ID and relative Markdown path, never an absolute path. | Nothing; reads SQLite and hashes the contained current file locally. No legacy re-chunking, embeddings or OCR. |
-| `grimore_review_inbox` | Active candidate ids/types/priorities, document metadata and relative paths, reasons, selected indexed passages or extracted claim pairs, coverage, latest review state and delivery limits. Omits decision history. Passage text is capped at 3,000 characters; `text_truncated` marks delivery truncation. | Nothing; aggregates stored signals and vectors. Does not run claim extraction, contradiction generation or verification. |
+| `grimore_review_inbox` | Active candidate ids/types/priorities, document metadata and relative paths, reasons, selected indexed passages or extracted claim pairs, coverage and delivery limits. Passage text is capped at 3,000 characters; `text_truncated` marks delivery truncation. | Nothing; aggregates stored signals and vectors. Does not run claim extraction, contradiction generation or verification. |
 | `grimore_connect` | Related note ids, titles and similarity scores. | Nothing; it compares vectors already stored in SQLite. |
 | `grimore_list_categories` | Category names and note counts. | Nothing; it reads SQLite only. |
 
@@ -64,8 +64,9 @@ audit even when the answer abstains. With the control off, this field is absent.
 
 The MCP tools can attach an `obsidian://open` link to each cited source, so a
 client can take the reader straight to the note. Separately, Grimore ships a
-desktop-only Obsidian plugin as a local ZIP (see the README). It is not
-installed automatically and has not been accepted by hand yet.
+desktop-only Obsidian plugin (published on GitHub Releases or built locally
+with `integrations/obsidian/package_plugin.py`; see the README). It is not
+installed automatically.
 
 Supply `obsidian_vault` explicitly as the vault name or ID; it is not inferred
 from the folder name. The generated `obsidian://open` targets use only `vault`

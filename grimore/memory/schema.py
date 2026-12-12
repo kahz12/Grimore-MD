@@ -101,8 +101,7 @@ class SchemaMixin(DbBase):
             # Reap before inserting. A dead thread's local storage is gone, but
             # the registry still holds a strong reference, so without this the
             # connection and its file descriptor would live until close().
-            # Thread pools that retire idle workers -- anyio's, which is what
-            # Starlette runs sync handlers on -- churn threads for the life of
+            # Thread pools that retire idle workers churn threads for the life of
             # the process, so the leak is unbounded and ends in EMFILE.
             # Reaping here and not on every call keeps it off the hot path:
             # this branch runs once per thread, not once per query.
@@ -240,8 +239,6 @@ class SchemaMixin(DbBase):
             self._migrate_freshness_table(conn)
             self._migrate_temporal_table(conn)
             self._migrate_mirror_tables(conn)
-            self._migrate_review_tables(conn)
-            self._migrate_classification_override_tables(conn)
             if self._vec_available:
                 self._migrate_vec_table(conn)
             self._migrate_embedding_migration_table(conn)
@@ -488,89 +485,6 @@ class SchemaMixin(DbBase):
                 CHECK((indexed_at IS NULL) = (indexed_source IS NULL))
             )
             """
-        )
-
-    @staticmethod
-    def _migrate_review_tables(conn) -> None:
-        """Create persistent review state and its append-only audit log."""
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS review_candidate_states (
-                candidate_id   TEXT PRIMARY KEY,
-                kind           TEXT NOT NULL,
-                decision       TEXT NOT NULL
-                               CHECK(decision IN ('confirm','dismiss','postpone')),
-                decided_at     TEXT NOT NULL,
-                postpone_until TEXT,
-                snapshot_json  TEXT NOT NULL,
-                source         TEXT NOT NULL DEFAULT 'web',
-                CHECK(
-                    (decision = 'postpone' AND postpone_until IS NOT NULL)
-                    OR (decision != 'postpone' AND postpone_until IS NULL)
-                )
-            )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS review_decision_log (
-                id             INTEGER PRIMARY KEY AUTOINCREMENT,
-                candidate_id   TEXT NOT NULL,
-                kind           TEXT NOT NULL,
-                decision       TEXT NOT NULL
-                               CHECK(decision IN ('confirm','dismiss','postpone')),
-                decided_at     TEXT NOT NULL,
-                postpone_until TEXT,
-                snapshot_json  TEXT NOT NULL,
-                source         TEXT NOT NULL DEFAULT 'web',
-                CHECK(
-                    (decision = 'postpone' AND postpone_until IS NOT NULL)
-                    OR (decision != 'postpone' AND postpone_until IS NULL)
-                )
-            )
-            """
-        )
-        conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_review_decision_candidate "
-            "ON review_decision_log(candidate_id, id DESC)"
-        )
-        conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_review_decision_time "
-            "ON review_decision_log(decided_at DESC)"
-        )
-
-    @staticmethod
-    def _migrate_classification_override_tables(conn) -> None:
-        """Create durable human category/tag overrides and their audit log."""
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS classification_overrides (
-                note_path  TEXT PRIMARY KEY,
-                category   TEXT,
-                tags_json  TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                source     TEXT NOT NULL DEFAULT 'web'
-            )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS classification_override_log (
-                id                 INTEGER PRIMARY KEY AUTOINCREMENT,
-                note_path          TEXT NOT NULL,
-                note_id            INTEGER,
-                previous_category  TEXT,
-                previous_tags_json TEXT NOT NULL,
-                category           TEXT,
-                tags_json          TEXT NOT NULL,
-                changed_at         TEXT NOT NULL,
-                source             TEXT NOT NULL DEFAULT 'web'
-            )
-            """
-        )
-        conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_classification_override_log_path "
-            "ON classification_override_log(note_path, id DESC)"
         )
 
     @staticmethod

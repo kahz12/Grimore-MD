@@ -1370,8 +1370,9 @@ del Model Context Protocol (Claude Desktop, Cursor, Zed). Es un
 servidor stdio — el cliente lanza `grimore mcp` y habla JSON-RPC por
 su stdin/stdout.
 
-El servidor MCP es **solo lectura**: `grimore_ask`, `grimore_search`,
-`grimore_get_note`, `grimore_connect`, `grimore_list_categories`. Los
+El servidor MCP es **solo lectura**: `grimore_library_info`, `grimore_ask`,
+`grimore_search`, `grimore_get_note`, `grimore_get_source`,
+`grimore_review_inbox`, `grimore_connect`, `grimore_list_categories`. Los
 escaneos y migraciones permanecen en el CLI.
 
 Los resultados cruzan hacia el cliente MCP: `grimore_ask` incluye los

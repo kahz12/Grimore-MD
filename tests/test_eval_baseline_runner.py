@@ -25,7 +25,7 @@ def corpus(tmp_path, monkeypatch):
 @pytest.fixture
 def config(tmp_path):
     path = tmp_path / "grimore.toml"
-    path.write_text('[vault]\npath = "./test_vault"\n[memory]\ndb_path = "grimore.db"\n',
+    path.write_text('[vault]\npath = "./eval/corpus"\n[memory]\ndb_path = "grimore.db"\n',
                     encoding="utf-8")
     return path
 
@@ -76,7 +76,7 @@ def test_changed_corpus_or_escaping_config_blocks_execution(corpus, config, tmp_
 def test_workspace_copies_the_pinned_corpus_and_refuses_foreign_inputs(corpus, config, tmp_path):
     workspace = tmp_path / "ws"
     runner.prepare(runner.plan(config, workspace), workspace)
-    assert (workspace / "test_vault/test_vault/note.md").read_bytes() == (corpus / "note.md").read_bytes()
+    assert (workspace / "eval/corpus/note.md").read_bytes() == (corpus / "note.md").read_bytes()
     runner.prepare(runner.plan(config, workspace), workspace)  # same inputs resume
     (workspace / "grimore.toml").write_text("# edited\n", encoding="utf-8")
     with pytest.raises(ValueError, match="other inputs"):

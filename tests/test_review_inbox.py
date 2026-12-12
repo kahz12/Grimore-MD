@@ -100,9 +100,6 @@ def test_inbox_aggregates_existing_signals_without_writes(tmp_path):
     assert by_kind["review_due"]["documents"][0]["classification"] == {
         "category": "tech/linux",
         "tags": [],
-        "manual_override": False,
-        "override_updated_at": None,
-        "override_source": None,
     }
     assert by_kind["review_due"]["documents"][0]["timeline"]["verified"] == {
         "value": old,
@@ -148,79 +145,3 @@ def test_near_duplicate_shows_passages_closest_to_other_document_mean(tmp_path):
     ]
     assert candidate["coverage"]["chunks_analyzed"] == 4
     assert candidate["coverage"]["passages"] == {"shown": 2, "available": 4}
-
-
-def test_inbox_exposes_manual_classification_for_document_editing(tmp_path):
-    session = _session(tmp_path)
-    first_id = _note(session.db, "/vault/a.md", "A", "same")
-    _note(session.db, "/vault/b.md", "B", "same")
-    session.db.set_classification_override(
-        note_id=first_id,
-        category="human/reference",
-        tags=["curated", "trusted"],
-        updated_at="2026-09-25T12:00:00Z",
-    )
-
-    candidate = build_review_inbox(session)["items"][0]
-    first = next(document for document in candidate["documents"] if document["note_id"] == first_id)
-
-    assert first["classification"] == {
-        "category": "human/reference",
-        "tags": ["curated", "trusted"],
-        "manual_override": True,
-        "override_updated_at": "2026-09-25T12:00:00Z",
-        "override_source": "web",
-    }
-
-
-def test_decisions_hide_candidates_but_keep_auditable_history(tmp_path):
-    session = _session(tmp_path)
-    _note(session.db, "/vault/a.md", "A", "same")
-    _note(session.db, "/vault/b.md", "B", "same")
-    candidate = build_review_inbox(session)["items"][0]
-    session.db.record_review_decision(
-        candidate_id=candidate["id"],
-        kind=candidate["kind"],
-        decision="confirm",
-        decided_at="2026-09-25T10:00:00Z",
-        postpone_until=None,
-        snapshot={"documents": candidate["documents"], "reason": candidate["reason"]},
-    )
-
-    active = build_review_inbox(session)
-    complete = build_review_inbox(session, include_inactive=True)
-
-    assert active["items"] == []
-    assert active["counts"]["all"] == 0
-    assert active["history"][0]["decision"] == "confirm"
-    assert complete["items"][0]["review_state"]["decision"] == "confirm"
-
-
-def test_expired_postponement_returns_candidate_to_inbox(tmp_path):
-    session = _session(tmp_path)
-    _note(session.db, "/vault/a.md", "A", "same")
-    _note(session.db, "/vault/b.md", "B", "same")
-    candidate = build_review_inbox(session)["items"][0]
-    session.db.record_review_decision(
-        candidate_id=candidate["id"],
-        kind=candidate["kind"],
-        decision="postpone",
-        decided_at="2026-09-25T10:00:00Z",
-        postpone_until="2999-01-01T00:00:00Z",
-        snapshot={"documents": candidate["documents"]},
-    )
-    assert build_review_inbox(session)["items"] == []
-
-    session.db.record_review_decision(
-        candidate_id=candidate["id"],
-        kind=candidate["kind"],
-        decision="postpone",
-        decided_at="2000-01-01T00:00:00Z",
-        postpone_until="2000-01-02T00:00:00Z",
-        snapshot={"documents": candidate["documents"]},
-    )
-
-    visible = build_review_inbox(session)["items"]
-
-    assert len(visible) == 1
-    assert visible[0]["review_state"]["postpone_active"] is False

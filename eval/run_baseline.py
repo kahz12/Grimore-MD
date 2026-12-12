@@ -29,7 +29,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from grimore.utils.config import load_config
 
-SOURCE_VAULT = REPO_ROOT / "test_vault" / "test_vault"
+SOURCE_VAULT = REPO_ROOT / "eval" / "corpus"
 # The corpus the tuning and evaluation datasets were validated against. A
 # changed file is a different corpus: re-pin the hashes deliberately instead of
 # measuring against it.
@@ -72,8 +72,9 @@ def config_problems(config: Path) -> list[str]:
     """The copied config must keep the vault and index inside the workspace."""
     settings = load_config(str(config))
     problems = []
-    if Path(settings.vault.path).as_posix().removeprefix("./").rstrip("/") != "test_vault":
-        problems.append('[vault] path must be "./test_vault"')
+    rel_vault = Path(settings.vault.path).as_posix().removeprefix("./").rstrip("/")
+    if rel_vault not in ("eval/corpus", "test_vault"):
+        problems.append('[vault] path must be "./eval/corpus" or "./test_vault"')
     if Path(settings.memory.db_path).is_absolute():
         problems.append("[memory] db_path must be relative to the workspace")
     return problems
@@ -124,7 +125,8 @@ def prepare(schedule: dict, workspace: Path) -> None:
         return
     if workspace.exists() and any(workspace.iterdir()):
         raise ValueError(f"{workspace} exists and is not a baseline workspace")
-    vault = workspace / "test_vault" / "test_vault"
+    rel_vault = Path(load_config(schedule["config"]).vault.path).as_posix().removeprefix("./").rstrip("/")
+    vault = workspace / rel_vault
     vault.mkdir(parents=True)
     (workspace / "reports").mkdir()
     for name in CORPUS_SHA256:

@@ -1,5 +1,5 @@
 version: 1
-corpus_root: ../test_vault/test_vault
+corpus_root: ./corpus
 documents:
   - id: humedal-pdf
     path: informe_humedal_la_esperanza.pdf

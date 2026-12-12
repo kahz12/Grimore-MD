@@ -154,10 +154,8 @@ class TestDeadThreadReaping:
 
     Thread-local storage dies with the thread, but the registry holds a strong
     reference, so the connection and its descriptor would survive until
-    close(). Any pool that retires idle workers -- anyio's, which is what
-    Starlette runs sync handlers on, and any future concurrent pass would
-    introduce -- churns threads for the life of the process, so the leak is
-    unbounded and ends in EMFILE.
+    close(). Any pool that retires idle workers churns threads for the life of
+    the process, so the leak is unbounded and ends in EMFILE.
     """
 
     def test_short_lived_threads_do_not_accumulate_connections(self, db):

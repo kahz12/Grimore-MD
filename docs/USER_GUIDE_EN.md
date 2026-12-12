@@ -1277,8 +1277,9 @@ Two surfaces let Grimore be used outside the terminal.
 client (Claude Desktop, Cursor, Zed). It's a stdio server — your
 client spawns `grimore mcp` and talks JSON-RPC on its stdin/stdout.
 
-The MCP server is **read-only**: `grimore_ask`, `grimore_search`,
-`grimore_get_note`, `grimore_connect`, `grimore_list_categories`.
+The MCP server is **read-only**: `grimore_library_info`, `grimore_ask`,
+`grimore_search`, `grimore_get_note`, `grimore_get_source`,
+`grimore_review_inbox`, `grimore_connect`, `grimore_list_categories`.
 Scans and migrations stay on the CLI.
 
 Tool results cross into the MCP client: `grimore_ask` includes the complete
